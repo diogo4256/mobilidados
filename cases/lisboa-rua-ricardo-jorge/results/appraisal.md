@@ -6,12 +6,12 @@ Gerado por `mobilidados run` a partir das tabelas em `tables/` e da configuraç�
 
 - Nos troços com estacionamento dos dois lados (117,5 m), a largura livre mediana é de 4,90 m; dois autocarros lado a lado precisam de pelo menos 5,00 m só com a carroçaria (5,80 m com espelhos).
 - Nos dias úteis, às 17h–19h, a diferença entre o tempo dos autocarros no troço entre paragens e o que os troços vizinhos explicariam foi de +49% (intervalo de 90%: +34% a +65%), cerca de 14 s por passagem (6 a 24 s), segundo posições GPS arquivadas por terceiros (por ano: 2025: +60%; 2026: +4%, não informa: o arquivo guardou muito menos registos nesse ano).
-- No núcleo (o atraso medido na ponta, com valores unitários: 4 inferidos e 11 pressupostos), nenhuma opção compensa os lugares que retira: a de menor perda é a H (VAL de −17 100 €, benefício/custo 0,29, probabilidade de VAL > 0 de 1%).
+- No núcleo (o atraso medido na ponta, com valores unitários: 4 inferidos e 11 pressupostos), nenhuma opção compensa os lugares que retira: a de menor perda é a H (VAL de −17 100 €, benefício/custo 0,29, probabilidade de VAL > 0 de 2%).
 - O núcleo conta por inteiro o preço de estacionar noutro sítio, como se os parques perto estivessem cheios: a sua ocupação não é conhecida. Se tiverem lugares vagos, esse preço é uma transferência e o VAL da opção H no núcleo passa a −7 300 €.
 - Para a opção H compensar no núcleo, seria preciso, por exemplo, um excesso de 49,3 s por passagem (medido: 14,5 s, até 23,9 s).
-- Juntando os mecanismos que a medição ainda não vê, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), a opção de maior VAL esperado, a B, compensa: VAL esperado de 33 100 € (31 400 € a valores centrais), benefício/custo 1,51, positivo em 71% das simulações (benefício/custo de cada opção: B 1,51; C 1,54; E 1,71; G 1,33; H 1,07). O resultado assenta sobretudo em parte do preço do parque que é uma transferência: o parque tem lugares vagos (+28 900 €, pressuposto); quem embarca depois da rua e ainda apanha o atraso, face à estimativa pela conservação do fluxo (+27 000 €, inferido) e parte dos carros deslocados que encontra lugar a menos de 150 m (+19 000 €, pressuposto), nenhum medido; e as simulações sorteiam intervalos que, para os valores pressupostos, são juízos, não frequências observadas.
+- Juntando os mecanismos que a medição ainda não vê, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), a opção de maior VAL esperado, a B, compensa: VAL esperado de 31 600 € (31 400 € a valores centrais), benefício/custo 1,51, positivo em 69% das simulações (benefício/custo de cada opção: B 1,51; C 1,54; E 1,71; G 1,33; H 1,07). O resultado assenta sobretudo em parte do preço do parque que é uma transferência: o parque tem lugares vagos (+28 900 €, pressuposto); quem embarca depois da rua e ainda apanha o atraso, face à estimativa pela conservação do fluxo (+27 000 €, inferido) e parte dos carros deslocados que encontra lugar a menos de 150 m (+19 000 €, pressuposto), nenhum medido; e as simulações sorteiam intervalos que, para os valores pressupostos, são juízos, não frequências observadas.
 - O excesso fora da ponta (2,5 s por passagem) não foi medido: deriva do da ponta pela frequência com que os autocarros se encontram fora da ponta no cruzamento (R. Cor. Marques Leitão, 76,2–95,2 m), que não se distingue do acaso (p = 0,101, reamostrando dias inteiros); a medição não exclui que seja 0.
-- O que mais pode mudar a decisão, e por isso mais vale medir: excesso por passagem fora da ponta (todos os dias); excesso de tempo por passagem na ponta (s, intervalo de 90%); parte do preço do parque que é uma transferência: o parque tem lugares vagos.
+- O que mais pode mudar a decisão, e por isso mais vale medir: excesso de tempo por passagem na ponta (s, intervalo de 90%); excesso por passagem fora da ponta (todos os dias); parte do preço do parque que é uma transferência: o parque tem lugares vagos.
 - Fora das contas, a opção B melhora: fiabilidade da viagem de autocarro (o stress de não saber quando se chega); acesso ao comboio e ao metro; ruído e ar na rua; acesso de veículos de socorro; referência municipal de desenho de rua; reversibilidade; e piora: qualidade de vida de quem estaciona na rua.
 - A alternativa R (um espaço de cruzamento: o estacionamento de um lado retirado em cerca de 20 m a meio do troço B2, onde um autocarro se desvia para o outro passar) retira cerca de 4 lugares e precisaria de poupar 7,5 s por passagem na ponta, mais do que os cerca de 4 s que o atraso medido guarda nos seus troços: o atraso medido não a paga.
 - Os dados que fecham estas contas: os registos de passagem pedidos à Carris (o atraso de hoje, a qualquer hora, e a sua dispersão), uma contagem noturna dos lugares livres a menos de 150 m, e uma contagem do tráfego na rua.
@@ -20,7 +20,7 @@ Gerado por `mobilidados run` a partir das tabelas em `tables/` e da configuraç�
 
 Nos troços com estacionamento dos dois lados (117,5 m), a largura livre mediana é de 4,90 m; dois autocarros lado a lado precisam de pelo menos 5,00 m só com a carroçaria (5,80 m com espelhos). Sem o estacionamento de um lado, a mediana passaria a 6,91 m. Nos dias úteis, às 17h–19h, a diferença entre o tempo dos autocarros no troço entre paragens e o que os troços vizinhos explicariam foi de +49% (intervalo de 90%: +34% a +65%), cerca de 14 s por passagem (6 a 24 s), segundo posições GPS arquivadas por terceiros (por ano: 2025: +60%; 2026: +4%, não informa: o arquivo guardou muito menos registos nesse ano).
 
-Esse excesso não está só nos troços estreitos: 6,2 s estão dentro deles e 8,4 s nos cruzamentos entre eles. No cruzamento (R. Cor. Marques Leitão, 76,2–95,2 m), os autocarros têm um autocarro em sentido contrário na rua em 26% das vezes, contra 11% por acaso (p < 0,001, reamostrando dias inteiros): é ali que os autocarros perdem tempo quando outro vem em sentido contrário. As posições, guardadas de minutos a minutos, não mostram o que fazem (esperar, ficar frente a frente, recuar); mas um autocarro de 12 m não cabe de lado num cruzamento destes para deixar passar outro. Por isso se conta como removível, no valor central, o excesso dos troços estreitos e desse cruzamento (73% do total). Nesse cruzamento, os autocarros que seguem para o troço B1 perdem 7,9 s e os que seguem para o B2, −0,1 s: alargar um troço só tira o atraso dos que entram nele.
+Esse excesso não está só nos troços estreitos: 6,2 s estão dentro deles e 8,4 s nos cruzamentos entre eles. No cruzamento (R. Cor. Marques Leitão, 76,2–95,2 m), os autocarros têm um autocarro em sentido contrário na rua em 26% das vezes, contra 11% por acaso (p < 0,001, reamostrando dias inteiros): é ali que os autocarros perdem tempo quando outro vem em sentido contrário. As posições, guardadas de minutos a minutos, não mostram o que fazem (esperar, ficar frente a frente, recuar); mas um autocarro de 12 m não cabe de lado num cruzamento destes para deixar passar outro. Por isso se conta como removível, no valor central, o excesso dos troços estreitos e desse cruzamento (73% do total). Nesse cruzamento, os autocarros que seguem para o troço B1 perdem 7,9 s (intervalo de 90%: 4,0–11,9 s) e os que seguem para o B2, −0,1 s (−4,5–4,4 s): alargar um troço só tira o atraso dos que entram nele.
 
 ## As opções
 
@@ -87,7 +87,7 @@ As contas fazem-se em duas camadas. O **núcleo** conta o tempo que os autocarro
 | Fiscalização a mais de uma proibição por horas | núcleo | 0,00 | 1 000,00 | 5 000,00 | €/ano | P | Pressuposto; 0 se couber nas rondas da EMEL e da Polícia Municipal |
 | Crescimento real do rendimento por pessoa | núcleo | 0,00 | 0,01 | 0,02 | por ano | P | EAV 2021-2027, p. 59: os valores unitários crescem com o PIB por pessoa (elasticidade 1 para o valor do tempo calculado do custo da mão de obra do Eurostat, 0,8 para as externalidades); aqui também o custo da Carris e o valor de um lugar, para que os dois lados cresçam por igual. Banco de Portugal (junho de 2026): PIB real +1,8 % em 2026, +1,6 % em 2027, +1,8 % em 2028; o crescimento da população não foi verificado (NE), por isso se admite 1 % por pessoa, entre 0 e o crescimento do PIB |
 | Comprimento de um lugar | núcleo | 5,00 | 5,50 | 6,00 | m | P | Como no registo de factos (profiles.parking_space_m) |
-| Excesso por passagem fora da ponta (todos os dias) | alargada | 0,00 | 2,50 | 8,00 | s | I | Inferido, não medido: o método compara a ponta com o resto do dia, que é a sua base, e não pode medir o resto do dia. O valor central (que substitui o 3,0 acima) é o excesso medido na ponta multiplicado pela razão entre o excesso de encontros fora da ponta e na ponta, no cruzamento onde os autocarros comprovadamente se encontram (delay_copresence.csv): admite o mesmo tempo perdido por encontro. Mínimo 0: fora da ponta, o tempo no troço é igual ao dos troços de controlo à mesma escala (delay_by_hour.csv), e o excesso de encontros fora da ponta não é significativo (p ≈ 0,10). Os registos de passagem pedidos à Carris medem-no |
+| Excesso por passagem fora da ponta (todos os dias) | alargada | 0,00 | 2,50 | 8,00 | s | I | Inferido, não medido: o método compara a ponta com o resto do dia, que é a sua base, e não pode medir o resto do dia. O valor central não é o escrito no caso (3,0, usado só sem esta derivação): é o excesso medido na ponta multiplicado pela razão entre o excesso de encontros fora da ponta e na ponta, no cruzamento onde os autocarros comprovadamente se encontram (delay_copresence.csv): admite o mesmo tempo perdido por encontro. Mínimo 0: fora da ponta, o tempo no troço é igual ao dos troços de controlo à mesma escala (delay_by_hour.csv), e o excesso de encontros fora da ponta não é significativo (p ≈ 0,10). Os registos de passagem pedidos à Carris medem-no |
 | Passageiros a bordo, fora da ponta | alargada | 8,00 | 12,00 | 13,80 | passageiros | I | Carris, Relatório e Contas 2025, p. 16: 488,5 milhões de passageiros·km ÷ 35,4 milhões de veículos·km = 13,8 passageiros em média, todo o dia e toda a rede; fora da ponta, menos (P) |
 | Parte do atraso que o passageiro não pode prever (um autocarro retido por outro) | alargada | 0,00 | 0,30 | 0,70 |  | P | Sem dados da distribuição dos tempos de passagem; a cauda dessa distribuição (passagens de minutos em vez de segundos) nos registos pedidos à Carris mede-a |
 | Peso do atraso imprevisto face ao tempo a bordo | alargada | 2,50 | 3,00 | 4,00 |  | D | EAV 2021-2027, quadro 7: atraso no transporte público, 2,5 a 4 vezes o tempo a bordo |
@@ -137,11 +137,11 @@ As contas fazem-se em duas camadas. O **núcleo** conta o tempo que os autocarro
 | Opção H: passagens por ano na ponta, com a opção em vigor | 4 518 | 4 518 | 4 518 |
 | Opção H: passagens por ano fora da ponta, com a opção em vigor | 4 016 | 4 016 | 4 016 |
 | Passagens por ano (horário de um dia útil, um sábado e um domingo) | 41 212 | 41 212 | 41 212 |
-| Opção after_street: metros de estacionamento retirados | 5,83 | 5,83 | 5,83 |
-| Opção peak_min: metros de estacionamento retirados | 17,42 | 17,42 | 17,42 |
-| Opção other_min: metros de estacionamento retirados | 18,59 | 18,59 | 18,59 |
-| Opção share_peak: metros de estacionamento retirados | 0,15 | 0,15 | 0,15 |
-| Opção ratio: metros de estacionamento retirados | 0,18 | 0,18 | 0,18 |
+| Quilómetros que os autocarros ainda percorrem depois da rua (média por passagem) | 5,83 | 5,83 | 5,83 |
+| Intervalo entre autocarros da mesma carreira, na ponta (min) | 17,42 | 17,42 | 17,42 |
+| Intervalo entre autocarros da mesma carreira, fora da ponta (min) | 18,59 | 18,59 | 18,59 |
+| Parte das passagens na ponta que se cruza com um autocarro em sentido contrário, além do acaso | 0,15 | 0,15 | 0,15 |
+| Encontros fora da ponta face à ponta, no cruzamento onde os autocarros se encontram | 0,18 | 0,18 | 0,18 |
 
 ### Resultados
 
@@ -157,13 +157,13 @@ As contas fazem-se em duas camadas. O **núcleo** conta o tempo que os autocarro
 
 **Camada alargada** (o núcleo e os mecanismos ainda não medidos), valores centrais por ano:
 
-| opção | tempo dos passageiros | Carris | carros retidos | novos passageiros | custos externos evitados | danos evitados | benefício/ano | estacionamento e fiscalização/ano | obra | VAL | benefício/custo |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| B | 6 600 € | 1 100 € | 200 € | 0 € | −70 € | 390 € | 11 500 € | 6 800 € | 6 800 € | 31 400 € | 1,51 |
-| C | 3 400 € | 570 € | 100 € | 0 € | −20 € | 200 € | 6 000 € | 3 100 € | 5 900 € | 17 000 € | 1,54 |
-| E | 5 100 € | 820 € | 150 € | 0 € | 20 € | 230 € | 8 900 € | 4 300 € | 7 400 € | 30 100 € | 1,71 |
-| G | 3 600 € | 500 € | 90 € | 10 € | 0 € | 70 € | 6 200 € | 3 700 € | 7 400 € | 12 500 € | 1,33 |
-| H | 1 900 € | 260 € | 50 € | 0 € | 10 € | 40 € | 3 200 € | 2 200 € | 6 200 € | 1 600 € | 1,07 |
+| opção | tempo dos passageiros | quem embarca depois da rua | Carris | carros retidos | novos passageiros | custos externos (viagens tiradas ao carro, menos as voltas à procura de lugar) | danos evitados | benefício/ano | estacionamento e fiscalização/ano | obra | VAL | benefício/custo |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| B | 6 600 € | 3 300 € | 1 100 € | 200 € | 0 € | −70 € | 390 € | 11 500 € | 6 800 € | 6 800 € | 31 400 € | 1,51 |
+| C | 3 400 € | 1 700 € | 570 € | 100 € | 0 € | −20 € | 200 € | 6 000 € | 3 100 € | 5 900 € | 17 000 € | 1,54 |
+| E | 5 100 € | 2 600 € | 820 € | 150 € | 0 € | 20 € | 230 € | 8 900 € | 4 300 € | 7 400 € | 30 100 € | 1,71 |
+| G | 3 600 € | 1 800 € | 500 € | 90 € | 10 € | 0 € | 70 € | 6 200 € | 3 700 € | 7 400 € | 12 500 € | 1,33 |
+| H | 1 900 € | 960 € | 260 € | 50 € | 0 € | 10 € | 40 € | 3 200 € | 2 200 € | 6 200 € | 1 600 € | 1,07 |
 
 ### Valor pelo dinheiro
 
@@ -206,20 +206,20 @@ Quanto acrescenta cada mecanismo ao VAL, ligado um de cada vez por esta ordem, a
 
 ### Incerteza
 
-Simulação de Monte Carlo com 20 000 sorteios de todos os valores (distribuições PERT entre o mínimo, o valor central e o máximo, semente fixa); os mesmos sorteios servem todas as opções.
+Simulação de Monte Carlo com 20 000 sorteios (semente fixa); os mesmos sorteios servem todas as opções. O excesso medido e a parte dele que cada opção remove vêm, juntos, das reamostragens de dias inteiros da medição (delay_replicates.csv): cada sorteio toma uma, e a incerteza do troço, dos seus pedaços e de cada sentido passa inteira. Que cruzamentos contam é uma só incerteza, a mesma para todas as opções. Os outros valores seguem distribuições PERT entre o mínimo, o valor central e o máximo.
 
 | camada | opção | VAL P10 | VAL mediano | VAL P90 | probabilidade de VAL > 0 | probabilidade de ser a melhor escolha, contando com não fazer nada |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| núcleo | B | −161 600 € | −86 300 € | −38 300 € | 0% | 0% |
-| núcleo | C | −74 200 € | −39 700 € | −17 600 € | 0% | 0% |
-| núcleo | E | −87 800 € | −47 800 € | −20 200 € | 1% | 0% |
-| núcleo | G | −73 200 € | −38 500 € | −13 600 € | 2% | 2% |
-| núcleo | H | −41 800 € | −24 100 € | −10 200 € | 1% | 0% |
-| alargada | B | −35 300 € | 28 300 € | 107 500 € | 71% | 52% |
-| alargada | C | −13 000 € | 21 400 € | 67 400 € | 78% | 11% |
-| alargada | E | −20 000 € | 23 200 € | 81 900 € | 74% | 16% |
-| alargada | G | −29 800 € | 3 100 € | 44 400 € | 55% | 1% |
-| alargada | H | −22 400 € | −2 200 € | 22 800 € | 45% | 0% |
+| núcleo | B | −159 300 € | −86 600 € | −37 100 € | 0% | 0% |
+| núcleo | C | −73 200 € | −39 500 € | −16 700 € | 0% | 0% |
+| núcleo | E | −87 300 € | −47 600 € | −19 000 € | 1% | 0% |
+| núcleo | G | −73 000 € | −38 500 € | −12 500 € | 3% | 2% |
+| núcleo | H | −41 700 € | −23 800 € | −9 200 € | 2% | 1% |
+| alargada | B | −42 400 € | 27 500 € | 110 000 € | 69% | 47% |
+| alargada | C | −18 000 € | 20 500 € | 69 900 € | 74% | 18% |
+| alargada | E | −26 400 € | 22 500 € | 84 400 € | 72% | 14% |
+| alargada | G | −33 200 € | 2 700 € | 46 700 € | 54% | 1% |
+| alargada | H | −24 500 € | −2 800 € | 23 700 € | 44% | 0% |
 
 ### O que teria de mudar
 
@@ -315,36 +315,32 @@ Entradas que mais mudam o VAL da opção B na camada alargada (do mínimo ao má
 
 ### O que vale a pena medir
 
-Quanto vale saber cada entrada antes de decidir, em valor atual (valor esperado da informação perfeita parcial, da simulação da camada alargada): só conta o que pode mudar a decisão. Saber tudo valeria cerca de 11 000 €.
+Quanto vale saber cada entrada antes de decidir, em valor atual (valor esperado da informação perfeita parcial, da simulação da camada alargada): só conta o que pode mudar a decisão. Saber tudo valeria cerca de 14 300 €.
 
 | entrada | valor de saber antes de decidir |
 | --- | ---: |
-| Excesso por passagem fora da ponta (todos os dias) | 3 300 € |
-| Excesso de tempo por passagem na ponta (s, intervalo de 90%) | 3 000 € |
-| Parte do preço do parque que é uma transferência: o parque tem lugares vagos | 1 900 € |
-| Parte dos carros deslocados que encontra lugar a menos de 150 m | 1 600 € |
+| Excesso de tempo por passagem na ponta (s, intervalo de 90%) | 5 400 € |
+| Excesso por passagem fora da ponta (todos os dias) | 4 400 € |
+| Parte do preço do parque que é uma transferência: o parque tem lugares vagos | 2 100 € |
+| Parte dos carros deslocados que encontra lugar a menos de 150 m | 1 700 € |
 | Preço anual de estacionar noutro sítio, para quem perde o lugar | 1 500 € |
-| Opção B: parte do excesso que pode remover | 1 000 € |
-| Opção C: parte do excesso que pode remover | 1 000 € |
-| Opção E: parte do excesso que pode remover | 1 000 € |
-| Opção G: parte do excesso que pode remover | 1 000 € |
-| Opção H: parte do excesso que pode remover | 1 000 € |
-| Fiscalização a mais de uma proibição por horas | 700 € |
-| Parte do atraso que o passageiro não pode prever (um autocarro retido por outro) | 340 € |
-| Cumprimento de uma proibição por horas | 180 € |
-| Opção E: parte do valor do lugar perdida das 7h às 20h nos dias úteis | 140 € |
+| Que cruzamentos contam: a parte do atraso que alargar os troços remove (a mesma incerteza para todas as opções) | 880 € |
+| Fiscalização a mais de uma proibição por horas | 810 € |
+| Parte do atraso que o passageiro não pode prever (um autocarro retido por outro) | 430 € |
+| Cumprimento de uma proibição por horas | 200 € |
+| Opção E: parte do valor do lugar perdida das 7h às 20h nos dias úteis | 180 € |
 
 ### Cenários
 
-VAL de cada opção em cenários com nome. Prudente: cada entrada que a medição ainda não cobre no extremo do seu intervalo menos favorável à opção, todas ao mesmo tempo; favorável: no extremo oposto. É um limite, não uma probabilidade. A simulação mostra como o resultado se espalha pelos intervalos dados; para os valores pressupostos, esses intervalos são juízos, não frequências observadas.
+VAL de cada opção em cenários com nome. Prudente: cada mecanismo da camada alargada ainda não medido, e o crescimento do rendimento, no extremo do seu intervalo menos favorável à opção, todos ao mesmo tempo, com os valores do núcleo nos centrais; favorável: no extremo oposto. É um limite, não uma probabilidade. A simulação mostra como o resultado se espalha pelos intervalos dados; para os valores pressupostos, esses intervalos são juízos, não frequências observadas.
 
 | opção | núcleo, 10 anos | núcleo, parques com lugares vagos, 10 anos | prudente, 10 anos | central, 10 anos | favorável, 10 anos | núcleo, 20 anos | central, 20 anos |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| B | −63 900 € | −10 400 € | −514 300 € | 31 400 € | 1 442 200 € | −106 100 € | 57 200 € |
-| C | −30 900 € | −6 300 € | −247 700 € | 17 000 € | 873 500 € | −51 300 € | 32 500 € |
-| E | −32 400 € | −6 200 € | −411 900 € | 30 100 € | 1 105 800 € | −52 200 € | 56 000 € |
-| G | −25 100 € | −3 700 € | −388 400 € | 12 500 € | 570 700 € | −39 900 € | 26 400 € |
-| H | −17 100 € | −7 300 € | −210 800 € | 1 600 € | 345 200 € | −27 400 € | 7 400 € |
+| B | −63 900 € | −10 400 € | −145 500 € | 31 400 € | 866 700 € | −106 100 € | 57 200 € |
+| C | −30 900 € | −6 300 € | −79 400 € | 17 000 € | 526 000 € | −51 300 € | 32 500 € |
+| E | −32 400 € | −6 200 € | −81 600 € | 30 100 € | 595 000 € | −52 200 € | 56 000 € |
+| G | −25 100 € | −3 700 € | −68 600 € | 12 500 € | 256 200 € | −39 900 € | 26 400 € |
+| H | −17 100 € | −7 300 € | −48 100 € | 1 600 € | 152 600 € | −27 400 € | 7 400 € |
 
 ### Quem ganha e quem perde (camada alargada, valores centrais, por ano)
 
@@ -398,12 +394,12 @@ O que falta saber, e o que mais mudaria estas conclusões:
 
 ## Conclusões
 
-1. No núcleo (o atraso medido na ponta, com valores unitários: 4 inferidos e 11 pressupostos), nenhuma opção compensa os lugares que retira: a de menor perda é a H (VAL de −17 100 €, benefício/custo 0,29, probabilidade de VAL > 0 de 1%).
+1. No núcleo (o atraso medido na ponta, com valores unitários: 4 inferidos e 11 pressupostos), nenhuma opção compensa os lugares que retira: a de menor perda é a H (VAL de −17 100 €, benefício/custo 0,29, probabilidade de VAL > 0 de 2%).
 2. O núcleo conta por inteiro o preço de estacionar noutro sítio, como se os parques perto estivessem cheios: a sua ocupação não é conhecida. Se tiverem lugares vagos, esse preço é uma transferência e o VAL da opção H no núcleo passa a −7 300 €.
 3. Para a opção H compensar no núcleo, seria preciso, por exemplo, um excesso de 49,3 s por passagem (medido: 14,5 s, até 23,9 s).
-4. Juntando os mecanismos que a medição ainda não vê, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), a opção de maior VAL esperado, a B, compensa: VAL esperado de 33 100 € (31 400 € a valores centrais), benefício/custo 1,51, positivo em 71% das simulações (benefício/custo de cada opção: B 1,51; C 1,54; E 1,71; G 1,33; H 1,07). O resultado assenta sobretudo em parte do preço do parque que é uma transferência: o parque tem lugares vagos (+28 900 €, pressuposto); quem embarca depois da rua e ainda apanha o atraso, face à estimativa pela conservação do fluxo (+27 000 €, inferido) e parte dos carros deslocados que encontra lugar a menos de 150 m (+19 000 €, pressuposto), nenhum medido; e as simulações sorteiam intervalos que, para os valores pressupostos, são juízos, não frequências observadas.
+4. Juntando os mecanismos que a medição ainda não vê, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), a opção de maior VAL esperado, a B, compensa: VAL esperado de 31 600 € (31 400 € a valores centrais), benefício/custo 1,51, positivo em 69% das simulações (benefício/custo de cada opção: B 1,51; C 1,54; E 1,71; G 1,33; H 1,07). O resultado assenta sobretudo em parte do preço do parque que é uma transferência: o parque tem lugares vagos (+28 900 €, pressuposto); quem embarca depois da rua e ainda apanha o atraso, face à estimativa pela conservação do fluxo (+27 000 €, inferido) e parte dos carros deslocados que encontra lugar a menos de 150 m (+19 000 €, pressuposto), nenhum medido; e as simulações sorteiam intervalos que, para os valores pressupostos, são juízos, não frequências observadas.
 5. O excesso fora da ponta (2,5 s por passagem) não foi medido: deriva do da ponta pela frequência com que os autocarros se encontram fora da ponta no cruzamento (R. Cor. Marques Leitão, 76,2–95,2 m), que não se distingue do acaso (p = 0,101, reamostrando dias inteiros); a medição não exclui que seja 0.
-6. O que mais pode mudar a decisão, e por isso mais vale medir: excesso por passagem fora da ponta (todos os dias); excesso de tempo por passagem na ponta (s, intervalo de 90%); parte do preço do parque que é uma transferência: o parque tem lugares vagos.
+6. O que mais pode mudar a decisão, e por isso mais vale medir: excesso de tempo por passagem na ponta (s, intervalo de 90%); excesso por passagem fora da ponta (todos os dias); parte do preço do parque que é uma transferência: o parque tem lugares vagos.
 7. Fora das contas, a opção B melhora: fiabilidade da viagem de autocarro (o stress de não saber quando se chega); acesso ao comboio e ao metro; ruído e ar na rua; acesso de veículos de socorro; referência municipal de desenho de rua; reversibilidade; e piora: qualidade de vida de quem estaciona na rua.
 8. A alternativa R (um espaço de cruzamento: o estacionamento de um lado retirado em cerca de 20 m a meio do troço B2, onde um autocarro se desvia para o outro passar) retira cerca de 4 lugares e precisaria de poupar 7,5 s por passagem na ponta, mais do que os cerca de 4 s que o atraso medido guarda nos seus troços: o atraso medido não a paga.
 9. Os dados que fecham estas contas: os registos de passagem pedidos à Carris (o atraso de hoje, a qualquer hora, e a sua dispersão), uma contagem noturna dos lugares livres a menos de 150 m, e uma contagem do tráfego na rua.

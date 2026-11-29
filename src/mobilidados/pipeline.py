@@ -297,7 +297,9 @@ def stage_delay(r: Run) -> None:
         r.save(name, table)
     # where along the stretch the excess sits, and whether buses there give way to oncoming ones (appraisal's attribution)
     cuts = delay.parts(r.narrow_extents(), cfg.s_from, cfg.s_to)
-    r.save("delay_by_part", delay.by_part(placed, snaps, cuts, cfg, rts, r.axis))
+    parts, replicates = delay.by_part(placed, snaps, cuts, cfg, rts, r.axis)
+    r.save("delay_by_part", parts)
+    r.save("delay_replicates", replicates)  # the same resampled days for the stretch, its parts and each direction
     fresh = placed[placed.age_s.abs() <= cfg.max_age_s]
     r.save("delay_copresence", delay.copresence(delay.on_axis(fresh, rts, r.axis, r.case.crs), snaps, cuts, cfg))
 
@@ -360,6 +362,8 @@ def stage_appraisal(r: Run) -> None:
     for x, z, block in r.narrow_extents():
         block_metres[block] = block_metres.get(block, 0.0) + (z - x)
     tables = {k: r.table(k) for k in ("delay_summary", "delay_by_part", "delay_copresence", "passings", "downstream_km")}
+    if "delay_replicates" in r.tables or (r.tables_dir / "delay_replicates.csv").exists():
+        tables["delay_replicates"] = r.table("delay_replicates")  # the same day resamples for the stretch and its parts
     holidays = sorted(set(dl.exclude_dates) | set(r.cfg.city.holidays))
     tables["appraisal_passages"] = a_passages(r, holidays)
     r.save("appraisal_passages", tables["appraisal_passages"])

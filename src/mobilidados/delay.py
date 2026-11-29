@@ -314,19 +314,30 @@ def estimate(d: pd.DataFrame, controls_m: float) -> dict[str, float]:
     return {k: float(v[0]) for k, v in _from_sums(s[:1], s[1:], controls_m).items()}
 
 
-def bootstrap(d: pd.DataFrame, controls_m: float, reps: int, seed: int) -> pd.DataFrame:
+def day_weights(n_days: int, reps: int, seed: int) -> np.ndarray:
+    """``reps`` resamplings of ``n_days`` whole days with replacement (deterministic for a given seed): how often each
+    day is drawn in each replicate."""
+    rng = np.random.default_rng(seed)
+    return np.stack([np.bincount(rng.integers(0, n_days, n_days), minlength=n_days) for _ in range(reps)]).astype(float)
+
+
+def bootstrap(
+    d: pd.DataFrame, controls_m: float, reps: int, seed: int, days: list[Any] | None = None, w: np.ndarray | None = None
+) -> pd.DataFrame:
     """The estimates on ``reps`` resamplings of whole days, with replacement (deterministic for a given seed): each
-    replicate draws as many days as there are, and weights each day by how often it was drawn."""
-    days = np.array(sorted(d.date.unique()))
+    replicate draws as many days as there are, and weights each day by how often it was drawn. Give ``days`` and
+    their weights ``w`` (``day_weights``) to resample several tables on the very same days: their replicates are then
+    joint, as the stretch, its parts and each direction need to be."""
+    days_ = np.array(sorted(d.date.unique()) if days is None else days)
     per = d.groupby(["period", "date"])[SUMS].sum()
     arrays = {
-        p: per.loc[p].reindex(days, fill_value=0).to_numpy(dtype=float)
+        p: per.loc[p].reindex(days_, fill_value=0).to_numpy(dtype=float)
         if p in per.index.get_level_values(0)
-        else np.zeros((len(days), len(SUMS)))
+        else np.zeros((len(days_), len(SUMS)))
         for p in (PEAK, OFF)
     }
-    rng = np.random.default_rng(seed)
-    w = np.stack([np.bincount(rng.integers(0, len(days), len(days)), minlength=len(days)) for _ in range(reps)]).astype(float)
+    if w is None:
+        w = day_weights(len(days_), reps, seed)
     return pd.DataFrame(_from_sums(w @ arrays[PEAK], w @ arrays[OFF], controls_m))
 
 
@@ -622,26 +633,44 @@ def part_routes(rts: list[Route], axis: LineString, a: float, b: float) -> list[
     return [replace(r, stretch=(min(m0, m1), max(m0, m1))) for r in rts for m0, m1 in [(r.line.project(pa), r.line.project(pb))]]
 
 
-def by_part(placed: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: Delay, rts: list[Route], axis: LineString) -> pd.DataFrame:
+def by_part(
+    placed: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: Delay, rts: list[Route], axis: LineString
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """The ratio and the excess (with their 90% intervals) on each part of the stretch, against the stretch's own
     controls (``part_routes``); ``placed`` are the positions placed on ``rts`` (``place``).
 
     Each part also gives the excess of the buses in each direction along the street (``excess_ascending_s``: those
-    running towards increasing s, which enter the part after it next; ``excess_descending_s``: the others) and the
-    share of the peak passages that run each way (``peak_share_ascending``): a bus held at a junction is held for
-    the section it is about to enter, so widening one section frees only the buses heading into it."""
+    running towards increasing s, which enter the part after it next; ``excess_descending_s``: the others), with their
+    90% intervals, and the share of the peak passages that run each way (``peak_share_ascending``): a bus held at a
+    junction is held for the section it is about to enter, so widening one section frees only the buses heading into it.
+
+    Returns the table and the replicates behind it (``delay_replicates``): the whole stretch, every part and each
+    direction resampled on the very same days, so what is computed from several of them (an option's share of the
+    excess) keeps their joint uncertainty."""
     pos = placed.copy()
     prepare(pos, snaps, cfg)
     up = {r.key for r in rts if heading(r, axis) == 1}
+    controls_m = 2 * cfg.control_m
+    whole, _ = daily(pos, snaps, rts, cfg)
+    days = sorted(whole.date.unique())
+    w = day_weights(len(days), cfg.bootstrap, cfg.seed)
+    reps = [pd.DataFrame({"replicate": range(cfg.bootstrap), "part": "", "excess_s": bootstrap(whole, controls_m, 0, 0, days, w).excess_s})]
+
+    def q(x: pd.Series, at: float) -> float:
+        return round(float(x.quantile(at)), 1) if x.notna().any() else np.nan
+
     rows = []
     for name, a, b, narrow, block in cuts:
         rp = part_routes(rts, axis, a, b)
         d, _ = daily(pos, snaps, rp, cfg)
-        e, bt = estimate(d, 2 * cfg.control_m), bootstrap(d, 2 * cfg.control_m, cfg.bootstrap, cfg.seed)
+        e, bt = estimate(d, controls_m), bootstrap(d, controls_m, 0, 0, days, w)
         label_up = {r.label for r in rp if r.key in up}
         d_up, d_down = d[d.key.isin(label_up)], d[~d.key.isin(label_up)]
-        e_up = estimate(d_up, 2 * cfg.control_m) if len(d_up) else {"excess_s": np.nan}
-        e_down = estimate(d_down, 2 * cfg.control_m) if len(d_down) else {"excess_s": np.nan}
+        nan = pd.Series(np.nan, index=range(cfg.bootstrap))
+        e_up = estimate(d_up, controls_m) if len(d_up) else {"excess_s": np.nan}
+        e_down = estimate(d_down, controls_m) if len(d_down) else {"excess_s": np.nan}
+        b_up = bootstrap(d_up, controls_m, 0, 0, days, w).excess_s if len(d_up) else nan
+        b_down = bootstrap(d_down, controls_m, 0, 0, days, w).excess_s if len(d_down) else nan
         peak = d[d.period == PEAK]
         expo = float(peak.exposure.sum())
         rows.append(
@@ -656,14 +685,24 @@ def by_part(placed: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: De
                 "ratio_ci90_low": round(float(bt.ratio.quantile(0.05)), 3),
                 "ratio_ci90_high": round(float(bt.ratio.quantile(0.95)), 3),
                 "excess_s": round(e["excess_s"], 1),
-                "excess_ci90_low_s": round(float(bt.excess_s.quantile(0.05)), 1),
-                "excess_ci90_high_s": round(float(bt.excess_s.quantile(0.95)), 1),
+                "excess_ci90_low_s": q(bt.excess_s, 0.05),
+                "excess_ci90_high_s": q(bt.excess_s, 0.95),
                 "excess_ascending_s": round(e_up["excess_s"], 1),
+                "excess_ascending_ci90_low_s": q(b_up, 0.05),
+                "excess_ascending_ci90_high_s": q(b_up, 0.95),
                 "excess_descending_s": round(e_down["excess_s"], 1),
+                "excess_descending_ci90_low_s": q(b_down, 0.05),
+                "excess_descending_ci90_high_s": q(b_down, 0.95),
                 "peak_share_ascending": round(float(peak[peak.key.isin(label_up)].exposure.sum()) / expo, 3) if expo > 0 else np.nan,
             }
         )
-    return pd.DataFrame(rows)
+        reps.append(pd.DataFrame({"replicate": range(cfg.bootstrap), "part": name, "excess_s": bt.excess_s.to_numpy(),
+                                  "excess_ascending_s": b_up.to_numpy(), "excess_descending_s": b_down.to_numpy()}))  # fmt: skip
+    replicates = pd.concat(reps, ignore_index=True)
+    replicates[["excess_s", "excess_ascending_s", "excess_descending_s"]] = replicates[
+        ["excess_s", "excess_ascending_s", "excess_descending_s"]
+    ].round(2)
+    return pd.DataFrame(rows), replicates
 
 
 def on_axis(placed: pd.DataFrame, rts: list[Route], axis: LineString, crs: int, near_m: float = 12.0) -> pd.DataFrame:

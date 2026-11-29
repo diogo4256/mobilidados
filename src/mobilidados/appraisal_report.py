@@ -121,6 +121,10 @@ def build(r: Run) -> str:
         head, _, tail = k.partition("_")
         if k == "excess_s":
             return say("m_excess_s")
+        if k == appraisal.POSITION:
+            return say("m_attribution_position")
+        if k in ("km_after_street", "headway_peak_min", "headway_other_min", "meet_share_peak", "offpeak_ratio"):
+            return say(f"m_{k}")
         if k == "peak_passages_per_working_day":
             return say("m_peak_passages")
         if k == "working_days_per_year":
@@ -206,8 +210,14 @@ def build(r: Run) -> str:
         i = int(parts.index[parts.part == giving[0]][0])
         if 0 < i < len(parts) - 1:  # a junction between two sections: say which way the delay is
             g = parts.loc[i]
+
+            def ci(lo: str, hi: str) -> str:
+                return f"{n(g[lo], 1)}–{n(g[hi], 1)}" if lo in g.index and pd.notna(g[lo]) else "—"
+
             parts_text += " " + say("problem_heading", down_block=parts.block[i - 1], up_block=parts.block[i + 1],
-                                    down=n(g.excess_descending_s, 1), up=n(g.excess_ascending_s, 1))  # fmt: skip
+                                    down=n(g.excess_descending_s, 1), up=n(g.excess_ascending_s, 1),
+                                    down_ci=ci("excess_descending_ci90_low_s", "excess_descending_ci90_high_s"),
+                                    up_ci=ci("excess_ascending_ci90_low_s", "excess_ascending_ci90_high_s"))  # fmt: skip
     problem_block = [f"## {say('h_problem')}", "", problem, "", parts_text, ""]
 
     # --- the options ---------------------------------------------------------------------------------------------------
@@ -284,11 +294,12 @@ def build(r: Run) -> str:
         say("results_ext_intro"),
         "",
         say("results_ext_header"),
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
-    for oid, row in ext.iterrows():
+    for oid, row in ext.iterrows():  # the benefit columns add up to the year's benefit
         cba.append(
-            f"| {oid} | {money(row.time_value, lang)} | {money(row.operator_value, lang)} | {money(row.traffic_value, lang)} | {money(row.new_rider_value, lang)} | "
+            f"| {oid} | {money(row.time_value, lang)} | {money(row.get('downstream_value', 0.0), lang)} | {money(row.operator_value, lang)} | "
+            f"{money(row.traffic_value, lang)} | {money(row.new_rider_value, lang)} | "
             f"{money(row.external_value, lang)} | {money(row.damage_value, lang)} | {money(row.benefit_year, lang)} | "
             f"{money(row.parking_year + row.enforcement_year, lang)} | {money(row.works, lang)} | {money(row.npv, lang)} | {n(row.bcr, 2)} |"
         )
@@ -310,7 +321,7 @@ def build(r: Run) -> str:
         )
     final = bridge.groupby("option").npv.last()
     cba.append(f"| **{say('bridge_extended')}** | " + " | ".join(f"**{money(float(final[i]), lang)}**" for i in ids_b) + " |")
-    cba += ["", f"### {say('h_uncertainty')}", "", say("mc_intro", draws=f"{a.draws:,}".replace(",", " " if lang == "pt" else ",")), "", say("mc_header"),
+    cba += ["", f"### {say('h_uncertainty')}", "", say("mc_intro_joint" if (r.tables_dir / "delay_replicates.csv").exists() else "mc_intro", draws=f"{a.draws:,}".replace(",", " " if lang == "pt" else ",")), "", say("mc_header"),
             "| --- | --- | ---: | ---: | ---: | ---: | ---: |"]  # fmt: skip
     for row in mcs.itertuples():
         cba.append(

@@ -110,8 +110,9 @@ The `delay` stage also measures the excess on each part of the stretch (`delay_b
 parking on both sides, and each piece between them (usually a junction), every part against the whole stretch's own
 control stretches and passages, so the parts' excesses add up to the stretch's and no part is compared with a
 control that overlaps it. The parts cover the stretch without a hole (a piece shorter than 5 m joins its
-neighbour). Each part also gives the excess of the buses heading each way along the street and the share of the
-peak passages that run each way. And it counts, for buses on each part
+neighbour). Each part also gives the excess of the buses heading each way along the street, with its 90% interval,
+and the share of the peak passages that run each way. `tests/test_delay.py` simulates buses both ways with a known
+delay at a junction for one direction only, and checks the estimator gives it to that direction and not the other. And it counts, for buses on each part
 at peak, how often a bus in the other direction is on the street at the same snapshot, against how often one is
 there at any snapshot (`delay_copresence.csv`). Positions of the same bus held in the same standoff are not independent,
 so the exact binomial p-value overstates the evidence; the table also resamples whole working days (`p_value_by_day`,
@@ -172,10 +173,14 @@ Every input has a low, central and high value, a grade (docs/evidence-standard.m
 * **Tornado** (`appraisal_tornado.csv`, extended layer): the NPV at each input's low and high value.
 * **Monte Carlo** (`appraisal_montecarlo.csv`, both layers): `draws` draws of every typed-in input from a PERT
   distribution on its low, central and high value (fixed `seed`, so every run gives the same numbers). The measured
-  excess is drawn from its 90% interval as the 5th and 95th percentiles of a two-piece normal (cut at 0), not as
-  hard bounds, which would understate the spread of the one measured input. The options' shares of the excess
-  (`attribution_*`) are one uncertainty, read from the same parts of the stretch, so they are drawn with one common
-  rank: an option that widens more removes more in every draw. For the assumed inputs, the ranges are judgements,
+  excess and the options' shares of it come, together, from the `delay` stage's resamples of whole days
+  (`delay_replicates.csv`: the stretch, every part and each direction resampled on the very same days): each draw
+  takes one resample, so their sampling uncertainty and the way they move together carry through. Within a
+  resample, which junctions count is one structural uncertainty, the same for every option: a position t, PERT on
+  [−1, 1] with its mode at 0, puts each share at its central value at 0, toward its low bound below and its high
+  bound above; with the same resample and the same t, an option that widens more removes more. A correlation with
+  the measured excess (the off-peak excess, in Lisbon) reorders its partner to follow the resampled draws. Without
+  resamples, the excess is drawn from its 90% interval as the 5th and 95th percentiles of a two-piece normal. For the assumed inputs, the ranges are judgements,
   so the share of positive draws is the spread of the result over those judgements, not an observed frequency. PERT, the usual
   distribution for three-point estimates, keeps most of its weight near the central value: a long range on one side
   (a place worth up to a garage's rent) does not drag the mean far from the value the evidence points to, as a
@@ -186,13 +191,15 @@ Every input has a low, central and high value, a grade (docs/evidence-standard.m
   and their ranks follow a correlated normal pair with correlation `rho`.
 * **Scenarios** (`appraisal_scenarios.csv`): the core; the core with room in the car parks nearby, where the price
   of parking there is a transfer (`core_car_parks_with_room`, when the case gives `spare_capacity`); the extended
-  layer with every typed-in input, the core's included (none is measured), at the end of its range least favourable
-  to the option (*cautious*), central, and most favourable (*favourable*); and the central NPV over each of
-  `horizons_tested` years. The cautious scenario is a bound, the worst
+  layer with every mechanism not yet measured, its companions and income growth at the end of its range least
+  favourable to the option (*cautious*), central, and most favourable (*favourable*), the core's values central (all
+  the inputs at their ends at once is a corner no plausible world reaches; the simulation and the tornado move the
+  core's values); and the central NPV over each of `horizons_tested` years. The cautious scenario is a bound, the worst
   combination of those ends, not a probability.
 * **Value of information** (`appraisal_voi.csv`): what knowing each input before deciding is worth, in present value:
   the expected value of partial perfect information, estimated from the extended layer's draws by grouping them by
-  the input. The decision is to do the best option or nothing, so an input is worth measuring only if knowing it could
+  the input; the options' shares, one uncertainty, are valued once, by their common position. The decision is to do
+  the best option or nothing, so an input is worth measuring only if knowing it could
   change that decision. The expected value of perfect information (all inputs known) bounds them all. It ranks the
   field counts and the data requests by what they can change.
 

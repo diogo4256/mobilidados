@@ -11,8 +11,8 @@ H,core,slight_injury,Acidente só com feridos leves (custo médio para a socieda
 H,core,with_victims,"Acidente com vítimas, média nacional (custo para a sociedade)",175990.0,-17112.010685215842,0.1196430788809289,83.58193464706966
 B,extended,slight_injury,Acidente só com feridos leves (custo médio para a sociedade),76160.0,31446.963996706356,0.5080732350778279,19.682201914194863
 B,extended,with_victims,"Acidente com vítimas, média nacional (custo para a sociedade)",175990.0,31446.963996706356,0.21986963795401654,45.481495731081324
-C,extended,slight_injury,Acidente só com feridos leves (custo médio para a sociedade),76160.0,17015.572645215652,0.27491229491858016,36.375237429674314
-C,extended,with_victims,"Acidente com vítimas, média nacional (custo para a sociedade)",175990.0,17015.572645215652,0.11896880721063165,84.05564647122351
+C,extended,slight_injury,Acidente só com feridos leves (custo médio para a sociedade),76160.0,17015.572645215645,0.27491229491858005,36.37523742967433
+C,extended,with_victims,"Acidente com vítimas, média nacional (custo para a sociedade)",175990.0,17015.572645215645,0.11896880721063159,84.05564647122355
 E,extended,slight_injury,Acidente só com feridos leves (custo médio para a sociedade),76160.0,30134.7220721927,0.486871983349291,20.539280020197452
 E,extended,with_victims,"Acidente com vítimas, média nacional (custo para a sociedade)",175990.0,30134.7220721927,0.21069475681505767,47.46202587650407
 G,extended,slight_injury,Acidente só com feridos leves (custo médio para a sociedade),76160.0,12466.018231120288,0.20140736676163176,49.65061686067884

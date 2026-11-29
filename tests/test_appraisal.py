@@ -480,8 +480,8 @@ def test_the_cautious_and_favourable_scenarios_are_the_worst_and_best_corners():
     c = appraisal.central(cfg, m)
     s = appraisal.scenarios(cfg, m, c).set_index(["scenario", "years"]).npv
     q = appraisal.layer(c, "extended")
-    # every typed-in input with a range moves, the core's too (the value of time and the load here): none is measured
-    moving = ranged | {k: (BASE[k]["central"], BASE[k]["low"], BASE[k]["high"]) for k in ("vot", "load_peak")}
+    # the mechanisms not yet measured and income growth move; the core's values (the value of time, the load) stay central
+    moving = ranged
     corners = [appraisal.evaluate(cfg.options[0], q | dict(zip(moving, ends, strict=True)), m, cfg)["npv"]
                for ends in itertools.product(*[(lo, hi) for _, lo, hi in moving.values()])]  # fmt: skip
     assert s["central", 10] > 0 > s["cautious", 10]
@@ -764,3 +764,47 @@ def test_a_line_that_turns_into_the_street_for_its_stops_runs_shorter_without_it
 def test_passengers_boarding_after_the_street_need_the_inputs_their_value_reads():
     with pytest.raises(ValidationError, match=r"downstream_timed \(needed by downstream_boarders\)"):
         config(parameters=EXTENDED | {"downstream_boarders": parameter(1.0), "wait_weight": parameter(1.75)})
+
+
+def test_the_excess_and_every_options_share_come_from_the_same_day_resamples():
+    two = [{"id": "A", "label": "x", "blocks": ["B2"], "compliance": "comply", "signs": 2},
+           {"id": "B", "label": "y", "blocks": ["B1", "B2", "B3"], "compliance": "comply", "signs": 2}]  # fmt: skip
+    cfg = config(options=two, draws=3000)
+    rng = np.random.default_rng(0)
+    reps = rng.normal(10.0, 3.0, 400)
+    bounds = {"A": np.sort(rng.uniform(0.1, 0.6, (3, 400)), axis=0), "B": np.sort(rng.uniform(0.6, 1.0, (3, 400)), axis=0)}
+    m = measured(attribution={"A": (0.2, 0.3, 0.5), "B": (0.7, 0.8, 0.9)}, metres={"A": 55.0, "B": 110.0},
+                 passages={"A": (3600.0, 0.0), "B": (3600.0, 0.0)}, excess_replicates=reps, attribution_replicates=bounds)  # fmt: skip
+    d = appraisal.draws(cfg, m)
+    assert set(np.unique(d["excess_s"])) <= set(np.maximum(reps, 0.0))  # the excess is a resample, not a fitted curve
+    # each share lies within its own resample's bounds, and widening more removes more in every draw
+    assert (d["attribution_B"] >= d["attribution_A"]).all()
+    assert (d["attribution_A"] >= bounds["A"][0].min()).all()
+    assert (d["attribution_A"] <= bounds["A"][2].max()).all()
+    # the share moves with the excess's resample where the resamples move together
+    m2 = dataclasses.replace(m, attribution_replicates={k: np.broadcast_to(np.linspace(0.2, 0.6, 400), (3, 400)) for k in ("A", "B")},
+                             excess_replicates=np.linspace(1.0, 20.0, 400))  # fmt: skip
+    d2 = appraisal.draws(cfg, m2)
+    assert np.corrcoef(d2["excess_s"], d2["attribution_A"])[0, 1] > 0.99
+
+
+def test_the_options_shared_uncertainty_is_valued_once():
+    rng = np.random.default_rng(3)
+    t = rng.uniform(-1, 1, 4000)
+    sims = pd.DataFrame({"A": 1000 * t, "B": 900 * t})
+    d = {appraisal.POSITION: t, "attribution_A": 0.3 + 0.1 * t, "attribution_B": 0.6 + 0.2 * t, "vot": rng.uniform(4, 8, 4000)}
+    voi = appraisal.value_of_information(sims, d).set_index("input").evppi
+    assert appraisal.POSITION in voi.index
+    assert "attribution_A" not in voi.index
+    assert "attribution_B" not in voi.index
+
+
+def test_the_benefit_lines_the_study_prints_add_up_to_the_years_benefit():
+    extra = {"downstream_boarders": parameter(1.0), "downstream_timed": parameter(0.7), "wait_weight": parameter(1.75),
+             "cruise_km_day": parameter(0.5)}  # fmt: skip
+    cfg = config(parameters=EXTENDED | extra)
+    m = measured(passages={"A": (3600.0, 7200.0)}, passages_year=10800.0, km_after=6.0, inv_headway=(1 / 900, 1 / 1200), meet_share=0.2)
+    e = appraisal.evaluate(cfg.options[0], appraisal.layer(appraisal.central(cfg, m), "extended"), m, cfg)
+    lines = ("time_value", "downstream_value", "operator_value", "traffic_value", "new_rider_value", "external_value", "damage_value")
+    assert e["downstream_value"] > 0
+    assert sum(e[k] for k in lines) == pytest.approx(e["benefit_year"])

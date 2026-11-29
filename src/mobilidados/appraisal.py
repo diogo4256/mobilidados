@@ -102,6 +102,8 @@ LAYERS = ("core", "extended")
 SHARES = frozenset({"occupancy", "unexpected_share", "transfer_share", "other_vehicle_share", "diversion_car", "room_nearby",
                     "spare_capacity", "downstream_timed"})  # fmt: skip
 RATES = frozenset({"income_growth"})
+#: The draw of which junctions count, common to every option's share (``draws``).
+POSITION = "attribution_position"
 #: Inputs measured with a 90% interval (low, high) around an estimate, not a range: drawn by ``interval_draws``.
 MEASURED_INTERVALS = ("excess_s",)
 Z90 = 1.6448536269514722  # the standard normal's 95th percentile
@@ -139,6 +141,10 @@ class Measured:
         0.0,
     )  # 1 / the gap to the next bus of the same route, passage-weighted: (at peak, other), per s
     meet_share: float | None = None  # passages at peak that meet an oncoming bus beyond chance, where they demonstrably meet
+    # the delay stage's day resamples (``delay_replicates``): the peak excess on the whole stretch, and each option's
+    # shares (low, central, high) computed from the same resampled days, so the simulation keeps their joint uncertainty
+    excess_replicates: np.ndarray | None = None
+    attribution_replicates: dict[str, np.ndarray] = dataclasses.field(default_factory=dict)  # option id -> (3, resamples)
 
 
 def working_days(year: int, holidays: list[dt.date]) -> int:
@@ -198,43 +204,62 @@ def offpeak_scale(hourly: pd.DataFrame, days: dict[str, int], option: Option | N
     return weighted / other if other else 1.0
 
 
-def attribution(by_part: pd.DataFrame, copresence: pd.DataFrame, blocks: list[str], significance: float) -> tuple[float, float, float]:
-    """The share of the measured excess an option widening the narrow sections of ``blocks`` can remove (see the module).
+def attribution_coefficients(by_part: pd.DataFrame, copresence: pd.DataFrame, blocks: list[str], significance: float) -> np.ndarray:
+    """What an option widening the narrow sections of ``blocks`` removes, as weights on each part's excesses: an array
+    (bound: low, central, high) × (excess: all, of the buses heading towards increasing s, of the others) × part.
 
     Low: the excess inside the widened sections. Central: also the junctions next to them where buses demonstrably
     give way to oncoming ones. High: also the other junctions next to them. A bus held at a junction is held for the
     section it is about to enter, so a junction counts only for the buses heading into a widened section: all of it
     when the sections on both sides are widened, else the share of the passages that head that way times their excess
-    (``delay.by_part``). Shares are of the sum of the parts' excesses; each bound is cut to [0, 1]."""
+    (``delay.by_part``). Which parts count is read from the point estimates; the weights then apply to any resample."""
     parts = by_part.reset_index(drop=True)
-    total = float(parts.excess_s.sum())
-    if total <= 0:
-        return (0.0, 0.0, 0.0)
     peak = copresence[copresence.period == "peak"].set_index("part")
     narrow = parts.narrow.astype(bool)
     widened = {i for i in parts.index if narrow[i] and parts.block[i] in blocks}
-
-    def removable(i: int) -> float:
-        """The excess at junction ``i`` of the buses heading into a widened section."""
-        before, after = (i - 1) in widened, (i + 1) in widened
-        if before and after:
-            return float(parts.excess_s[i])
-        up = float(parts.peak_share_ascending[i]) if pd.notna(parts.peak_share_ascending[i]) else 0.0
-        if after:  # those running towards increasing s enter the section after the junction
-            x = parts.excess_ascending_s[i]
-            return up * float(x) if pd.notna(x) else 0.0
-        if before:
-            x = parts.excess_descending_s[i]
-            return (1 - up) * float(x) if pd.notna(x) else 0.0
-        return 0.0
-
     gaps = [i for i in parts.index if not narrow[i] and ((i - 1) in widened or (i + 1) in widened)]
-    giving_way = [i for i in gaps if parts.part[i] in peak.index and p_value(peak.loc[parts.part[i]]) < significance]
-    low = sum(float(parts.excess_s[i]) for i in widened) / total
-    central = low + sum(removable(i) for i in giving_way) / total
-    high = low + sum(removable(i) for i in gaps) / total
-    lo, ce, hi = sorted(min(max(x, 0.0), 1.0) for x in (low, central, high))
-    return (lo, ce, hi)
+    giving_way = {i for i in gaps if parts.part[i] in peak.index and p_value(peak.loc[parts.part[i]]) < significance}
+    w = np.zeros((3, 3, len(parts)))
+    for i in widened:
+        w[:, 0, i] = 1.0
+    for i in gaps:
+        before, after = (i - 1) in widened, (i + 1) in widened
+        up = float(parts.peak_share_ascending[i]) if "peak_share_ascending" in parts and pd.notna(parts.peak_share_ascending[i]) else 0.0
+        col, weight = (0, 1.0) if before and after else (1, up) if after else (2, 1 - up)  # after: heading towards increasing s
+        for bound in (1, 2) if i in giving_way else (2,):
+            w[bound, col, i] = weight
+    return w
+
+
+def apply_attribution(w: np.ndarray, x: np.ndarray, up: np.ndarray, down: np.ndarray) -> np.ndarray:
+    """The shares (low, central, high) the weights ``w`` give for part excesses ``x``, ``up`` and ``down`` (each a part
+    vector, or one row per resample): of the sum of the parts' excesses, each cut to [0, 1] and kept in order. A
+    direction with no bus (NaN) removes nothing."""
+    x, up, down = (np.nan_to_num(np.atleast_2d(np.asarray(v, dtype=float))) for v in (x, up, down))
+    total = x.sum(axis=1)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        shares = np.stack([(x @ w[b, 0] + up @ w[b, 1] + down @ w[b, 2]) / total for b in range(3)])
+    shares = np.where(total > 0, np.clip(shares, 0.0, 1.0), 0.0)
+    return np.sort(shares, axis=0)
+
+
+def attribution(by_part: pd.DataFrame, copresence: pd.DataFrame, blocks: list[str], significance: float) -> tuple[float, float, float]:
+    """The share of the measured excess an option widening the narrow sections of ``blocks`` can remove, at the point
+    estimates (low, central, high; ``attribution_coefficients``)."""
+    parts = by_part.reset_index(drop=True)
+    cols = [parts.get(c, pd.Series(np.nan, index=parts.index)) for c in ("excess_s", "excess_ascending_s", "excess_descending_s")]
+    lo, ce, hi = apply_attribution(attribution_coefficients(parts, copresence, blocks, significance), *cols)[:, 0]
+    return (float(lo), float(ce), float(hi))
+
+
+def attribution_replicates(replicates: pd.DataFrame, by_part: pd.DataFrame, copresence: pd.DataFrame, blocks: list[str],
+                           significance: float) -> np.ndarray:  # fmt: skip
+    """The same shares on each of the delay stage's day resamples (``delay_replicates``): (low, central, high) × resample."""
+    parts = list(by_part.part)
+    r = replicates[replicates.part.isin(parts)]
+    mats = [r.pivot(index="replicate", columns="part", values=c).reindex(columns=parts).to_numpy(float)
+            for c in ("excess_s", "excess_ascending_s", "excess_descending_s")]  # fmt: skip
+    return apply_attribution(attribution_coefficients(by_part, copresence, blocks, significance), *mats)
 
 
 def p_value(row: pd.Series) -> float:
@@ -307,6 +332,11 @@ def measured(tables: dict[str, pd.DataFrame], cfg: Appraisal, block_metres: dict
     hourly = tables["appraisal_passages"]
     parts = tables["delay_by_part"]
     narrow_blocks = sorted(set(parts.block[parts.narrow.astype(bool)]))
+    reps = tables.get("delay_replicates")
+    stretch: np.ndarray | None = None
+    if reps is not None and len(reps) > 0:
+        stretch = reps[reps.part.fillna("") == ""].sort_values("replicate").excess_s.to_numpy(float)
+    joint = reps is not None and stretch is not None
     return Measured(
         excess_s=(float(whole.excess_ci90_low_s), float(whole.excess_s), float(whole.excess_ci90_high_s)),
         peak_passages_per_day=float(len(peak)),
@@ -322,6 +352,12 @@ def measured(tables: dict[str, pd.DataFrame], cfg: Appraisal, block_metres: dict
         passages_all=passages(hourly, days, None, peak_hours),
         offpeak_scale_all=offpeak_scale(hourly, days, None, peak_hours) if cfg.offpeak_scales_with_service else 1.0,
         days=days,
+        excess_replicates=stretch,
+        attribution_replicates={
+            o.id: attribution_replicates(reps, parts, tables["delay_copresence"], o.blocks, cfg.significance) for o in cfg.options
+        }
+        if reps is not None and joint
+        else {},
         alternative_attribution={
             alt.id: attribution(tables["delay_by_part"], tables["delay_copresence"], alt.blocks or narrow_blocks, cfg.significance)
             for alt in cfg.alternatives
@@ -626,29 +662,57 @@ def interval_draws(rng: np.random.Generator, lo: float, mode: float, hi: float, 
 
 
 def draws(cfg: Appraisal, m: Measured) -> dict[str, np.ndarray]:
-    """``cfg.draws`` draws of every input (fixed seed): the measured excess from its 90% interval
-    (``interval_draws``), every other input from its PERT distribution. Inputs that ``cfg.correlations`` pairs are
-    then reordered so their ranks follow a correlated normal pair (Iman-Conover): each keeps its own distribution, and
-    the two move together.
+    """``cfg.draws`` draws of every input (fixed seed).
 
-    The options' shares of the excess (``attribution_<id>``) are one uncertainty, read from the same parts of the
-    stretch: how much of the excess at the junctions widening removes. They are drawn with one common rank, so an
-    option that widens more removes more in every draw, and no option wins a draw by luck of an independent draw."""
+    * The measured excess and the options' shares of it (``attribution_<id>``) come, together, from the delay stage's
+      day resamples (``m.excess_replicates``, ``m.attribution_replicates``): each draw takes one resample, so the
+      sampling uncertainty of the stretch, of its parts and of each direction is carried jointly. Within a resample,
+      which junctions count is one uncertainty about the street, the same for every option: a position t, PERT on
+      [−1, 1] with its mode at 0, puts each option's share at its central value at 0, toward its low bound below 0 and
+      toward its high bound above. With the same resample and the same t, an option that widens more sections removes
+      more. Without resamples, the excess is drawn from its 90% interval (``interval_draws``) and the shares from their
+      bounds, with a common rank.
+    * Every other input is drawn from its PERT distribution. Inputs that ``cfg.correlations`` pairs are then reordered
+      so their ranks follow a correlated normal pair (Iman-Conover): each keeps its own distribution, and the two move
+      together; an input drawn from the resamples stays as drawn, and its partner follows its ranks."""
     rng = np.random.default_rng(cfg.seed)
-    d = {
-        k: (interval_draws if k in MEASURED_INTERVALS else pert)(rng, lo, c, hi, cfg.draws)
-        for k, (lo, c, hi) in sorted(ranges(cfg, m).items())
-    }
+    rg = ranges(cfg, m)
+    joint = (
+        m.excess_replicates is not None and len(m.excess_replicates) > 0 and set(m.attribution_replicates) == {o.id for o in cfg.options}
+    )
+    d: dict[str, np.ndarray] = {}
+    for k, (lo, c, hi) in sorted(rg.items()):
+        if joint and (k == "excess_s" or k.startswith("attribution_")):
+            continue
+        d[k] = (interval_draws if k in MEASURED_INTERVALS else pert)(rng, lo, c, hi, cfg.draws)
+    anchored: set[str] = set()
+    if joint:
+        assert m.excess_replicates is not None
+        pick = rng.integers(0, len(m.excess_replicates), cfg.draws)
+        d["excess_s"] = np.maximum(m.excess_replicates[pick], 0.0)
+        t = pert(rng, -1.0, 0.0, 1.0, cfg.draws)
+        d[POSITION] = t  # which junctions count: one uncertainty for every option, valued once (``value_of_information``)
+        for o in cfg.options:
+            lo, ce, hi = m.attribution_replicates[o.id][:, pick]
+            d[f"attribution_{o.id}"] = np.where(t < 0, ce + t * (ce - lo), ce + t * (hi - ce))
+        anchored = {"excess_s"} | {f"attribution_{o.id}" for o in cfg.options}
     for pair in cfg.correlations:
         z1 = rng.standard_normal(cfg.draws)
         z2 = pair.rho * z1 + np.sqrt(1 - pair.rho**2) * rng.standard_normal(cfg.draws)
-        for key, z in ((pair.a, z1), (pair.b, z2)):
+        a, b = (pair.a, pair.b) if pair.b not in anchored else (pair.b, pair.a)
+        if a in anchored:  # keep the resampled draws as they are; the partner follows their ranks
+            z1 = np.sort(z1)[np.argsort(np.argsort(d[a]))]
+            z2 = pair.rho * z1 + np.sqrt(1 - pair.rho**2) * rng.standard_normal(cfg.draws)
+            d[b] = np.sort(d[b])[np.argsort(np.argsort(z2))]
+            continue
+        for key, z in ((a, z1), (b, z2)):
             d[key] = np.sort(d[key])[np.argsort(np.argsort(z))]
-    shares = sorted(k for k in d if k.startswith("attribution_"))
-    if shares:
-        rank = np.argsort(np.argsort(rng.standard_normal(cfg.draws)))
-        for k in shares:
-            d[k] = np.sort(d[k])[rank]
+    if not joint:
+        shares = sorted(k for k in d if k.startswith("attribution_"))
+        if shares:
+            rank = np.argsort(np.argsort(rng.standard_normal(cfg.draws)))
+            for k in shares:
+                d[k] = np.sort(d[k])[rank]
     return d
 
 
@@ -670,8 +734,8 @@ def value_of_information(sims: pd.DataFrame, d: dict[str, np.ndarray], bins: int
     evpi = float(np.maximum(sims.max(axis=1), 0).mean()) - base
     rows = [{"input": "(all)", "evppi": evpi}]
     for k, x in sorted(d.items()):
-        if np.ptp(x) == 0:
-            continue
+        if np.ptp(x) == 0 or (POSITION in d and k.startswith("attribution_") and k != POSITION):
+            continue  # the options' shares are one uncertainty: valued once, by its common position
         group = pd.Series(pd.qcut(pd.Series(x).rank(method="first"), bins, labels=False), index=sims.index)
         informed = float(np.maximum(sims.groupby(group).mean().max(axis=1), 0).mean())
         rows.append({"input": k, "evppi": max(informed - base, 0.0)})
@@ -742,9 +806,9 @@ def criteria_table(cfg: Appraisal) -> pd.DataFrame:
 
 
 def scenarios(cfg: Appraisal, m: Measured, c: dict[str, float]) -> pd.DataFrame:
-    """Each option's NPV in named scenarios: the core; the extended layer with every input the measurement does not
-    cover at the end of its range that is least favourable to the option (*cautious*), at its central value, and at the
-    most favourable end (*favourable*); the central extended layer over each of ``cfg.horizons_tested`` years; and,
+    """Each option's NPV in named scenarios: the core; the extended layer with every mechanism not yet measured (and its
+    companions, and income growth) at the end of its range that is least favourable to the option (*cautious*), at its
+    central value, and at the most favourable end (*favourable*), the core's values central; the central extended layer over each of ``cfg.horizons_tested`` years; and,
     where the case gives ``spare_capacity``, the core with the car parks nearby having room to spare
     (*core_car_parks_with_room*: what a displaced driver pays there is a transfer), since the core otherwise counts
     that price in full, as if they were full.
@@ -752,7 +816,10 @@ def scenarios(cfg: Appraisal, m: Measured, c: dict[str, float]) -> pd.DataFrame:
     combination found until none changes, so the cautious scenario is the worst combination of those ends (a local
     one: each input at the end that is worse given the others), not a probability."""
     rg = ranges(cfg, m)
-    unmeasured = list(cfg.parameters)  # every typed-in value, core ones included: none of them is measured
+    # the extended layer's mechanisms not yet measured, their companions and income growth (a projection, not a unit
+    # value); the core's unit values stay central: all thirty-odd inputs at their ends at once is a corner no plausible
+    # world reaches, and the simulation and the tornado already move them
+    unmeasured = [k for k in [*MECHANISMS, *COMPANIONS, *OPTIONAL] if k in cfg.parameters]
     rows = []
     for o in cfg.options:
         central_q = layer(c, "extended")
