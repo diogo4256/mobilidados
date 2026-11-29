@@ -458,7 +458,13 @@ def analyse(
     ages = ages_by_place(pos, rts, cfg.max_age_s).set_index("where").share_too_old
     selection |= {"share_too_old_on_stretch": float(ages[STRETCH]), "share_too_old_on_controls": float(ages[CONTROL])}
     years = sorted({day.year for day in d.date})
-    scopes = {"all": d} | {r.label: d[d.key == r.label] for r in rts} | {str(y): d[pd.to_datetime(d.date).dt.year == y] for y in years}
+    up = {r.label for r in rts if heading(r, axis) == 1}
+    scopes = (
+        {"all": d}
+        | {"ascending": d[d.key.isin(up)], "descending": d[~d.key.isin(up)]}  # by direction along the street (s rising, falling)
+        | {r.label: d[d.key == r.label] for r in rts}
+        | {str(y): d[pd.to_datetime(d.date).dt.year == y] for y in years}
+    )
     variants = []
     for name, change in sensitivity(cfg).items():
         v = cfg.model_copy(update=change)
@@ -551,15 +557,18 @@ def binomial_tail(k: int, n: int, p: float) -> float:
 
 def copresence(on: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: Delay) -> pd.DataFrame:
     """For buses seen on each part of the stretch on working days, at peak and off-peak: how often a bus in the other
-    direction was on the street at the same snapshot, against how often one is there at any snapshot of the same
-    period (chance), with the one-sided binomial p-value of seeing that many or more by chance.
+    direction was on the street at the same snapshot, against how often one is there by chance, with p-values.
 
     ``on``: fresh positions on the street with ``s`` (along the axis) and ``heading``; ``prepare`` must have run on both.
-    A part where buses are held with an oncoming bus present far more often than chance is where they meet it.
+    A part where buses are held with an oncoming bus present more often than chance is where they meet it.
 
-    Positions of the same bus held in the same standoff are not independent, so the binomial p-value overstates the
-    evidence. ``p_value_by_day`` resamples whole working days instead (``cfg.bootstrap`` times, seed ``cfg.seed``): the
-    share of resamples in which the excess over chance is not positive, with the 90% interval of that excess."""
+    Chance is read in the same hour of the same day (``chance``): the share of that hour's snapshots with a bus of the
+    other heading on the street. Congestion that slows both directions at once (the school run, a queue at a junction)
+    keeps buses of both headings on the street together without any meeting between them; against the whole period's
+    snapshots (``chance_period``, kept to show the difference) it would read as one. Positions of the same bus held in
+    the same standoff are not independent either, so ``p_value_by_day`` resamples whole working days (``cfg.bootstrap``
+    times, seed ``cfg.seed``): the share of resamples in which the excess over chance is not positive, with the 90%
+    interval of that excess. ``p_value`` is the binomial tail at the mean chance, for reference."""
     on = on[on.weekday].assign(period=lambda d: period_of(d.hour, cfg))
     on = on[on.period != ""]
     work = snaps[snaps.weekday].assign(period=lambda d: period_of(d.hour, cfg))
@@ -570,31 +579,29 @@ def copresence(on: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: Del
     for period in (PEAK, OFF):
         w = work[work.period == period]
         times = set(w.t)
-        chance = {h: len(set(on[(on.period == period) & (on.heading == h)].t) & times) / len(times) if times else np.nan for h in (1, -1)}
-        # per working day: the period's snapshots, and those with a bus of each heading on the street
+        o = on[(on.period == period) & on.t.isin(times)]
+        # chance, per hour of each day: the share of that hour's snapshots with a bus of each heading on the street
+        n_snaps = w.groupby(["date", "hour"]).t.nunique()
+        seen = o.drop_duplicates(["t", "heading"])
+        hourly = {
+            h: (seen[seen.heading == h].groupby(["date", "hour"]).size().reindex(n_snaps.index, fill_value=0) / n_snaps).to_dict()
+            for h in (1, -1)
+        }
+        flat = {h: len(set(o[o.heading == h].t)) / len(times) if times else np.nan for h in (1, -1)}
         days = sorted(set(w.date))
-        snaps_d = w.groupby("date").t.nunique().reindex(days, fill_value=0).to_numpy(float)
-        seen = on[(on.period == period) & on.t.isin(times)].drop_duplicates(["t", "heading"])
-        seen_d = {h: seen[seen.heading == h].groupby("date").size().reindex(days, fill_value=0).to_numpy(float) for h in (1, -1)}
         pick = rng.integers(0, len(days), size=(cfg.bootstrap, len(days))) if days else np.zeros((0, 0), int)
         for name, a, b, narrow, block in cuts:
-            g = on[(on.period == period) & on.s.between(a, b, inclusive="left" if b < cuts[-1].end else "both")]
-            p0 = float(np.mean([chance[-h] for h in g.heading])) if len(g) else np.nan
-            k = int(g.opposing.sum())
-            gd = g.assign(up=g.heading == 1, down=g.heading == -1).groupby("date")
-            by_day = {c: gd[c].sum().reindex(days, fill_value=0).to_numpy(float) for c in ("opposing", "up", "down")}
+            g = o[o.s.between(a, b, inclusive="left" if b < cuts[-1].end else "both")]
+            keys = list(zip(g.date, g.hour, strict=True))
+            p_each = np.array([float(hourly[-h].get(k, 0.0)) for h, k in zip(g.heading, keys, strict=True)], dtype=float)
+            hit = g.opposing.to_numpy(bool)
+            k, n = int(hit.sum()), len(g)
+            p0 = float(p_each.mean()) if n else np.nan
+            p_flat = float(np.mean([flat[-h] for h in g.heading])) if n else np.nan
+            by_day = pd.DataFrame({"date": g.date.to_numpy(), "x": hit - p_each}).groupby("date").x.agg(["sum", "size"])
+            by_day = by_day.reindex(days, fill_value=0)
             with np.errstate(divide="ignore", invalid="ignore"):
-                n_b = (by_day["up"] + by_day["down"])[pick].sum(axis=1)
-                t_b = snaps_d[pick].sum(axis=1)
-                p0_b = (
-                    (
-                        by_day["up"][pick].sum(axis=1) * seen_d[-1][pick].sum(axis=1)
-                        + by_day["down"][pick].sum(axis=1) * seen_d[1][pick].sum(axis=1)
-                    )
-                    / t_b
-                    / n_b
-                )
-                excess_b = by_day["opposing"][pick].sum(axis=1) / n_b - p0_b
+                excess_b = by_day["sum"].to_numpy(float)[pick].sum(axis=1) / by_day["size"].to_numpy(float)[pick].sum(axis=1)
             excess_b = excess_b[np.isfinite(excess_b)]
             rows.append(
                 {
@@ -602,11 +609,12 @@ def copresence(on: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: Del
                     "block": block,
                     "narrow": narrow,
                     "period": period,
-                    "positions": len(g),
+                    "positions": n,
                     "with_oncoming_bus": k,
-                    "share": round(k / len(g), 3) if len(g) else np.nan,
+                    "share": round(k / n, 3) if n else np.nan,
                     "chance": round(p0, 3),
-                    "p_value": binomial_tail(k, len(g), p0) if len(g) and np.isfinite(p0) else np.nan,
+                    "chance_period": round(p_flat, 3),
+                    "p_value": binomial_tail(k, n, p0) if n and np.isfinite(p0) else np.nan,
                     "excess_ci90_low": round(float(np.quantile(excess_b, 0.05)), 3) if len(excess_b) else np.nan,
                     "excess_ci90_high": round(float(np.quantile(excess_b, 0.95)), 3) if len(excess_b) else np.nan,
                     "p_value_by_day": float((1 + (excess_b <= 0).sum()) / (1 + len(excess_b))) if len(excess_b) else np.nan,
@@ -642,6 +650,12 @@ def by_part(placed: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: De
         d_up, d_down = d[d.key.isin(label_up)], d[~d.key.isin(label_up)]
         e_up = estimate(d_up, 2 * cfg.control_m) if len(d_up) else {"excess_s": np.nan}
         e_down = estimate(d_down, 2 * cfg.control_m) if len(d_down) else {"excess_s": np.nan}
+        b_up = bootstrap(d_up, 2 * cfg.control_m, cfg.bootstrap, cfg.seed).excess_s if len(d_up) else pd.Series(dtype=float)
+        b_down = bootstrap(d_down, 2 * cfg.control_m, cfg.bootstrap, cfg.seed).excess_s if len(d_down) else pd.Series(dtype=float)
+
+        def q(x: pd.Series, at: float) -> float:
+            return round(float(x.quantile(at)), 1) if len(x) else np.nan
+
         peak = d[d.period == PEAK]
         expo = float(peak.exposure.sum())
         rows.append(
@@ -659,7 +673,11 @@ def by_part(placed: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: De
                 "excess_ci90_low_s": round(float(bt.excess_s.quantile(0.05)), 1),
                 "excess_ci90_high_s": round(float(bt.excess_s.quantile(0.95)), 1),
                 "excess_ascending_s": round(e_up["excess_s"], 1),
+                "excess_ascending_ci90_low_s": q(b_up, 0.05),
+                "excess_ascending_ci90_high_s": q(b_up, 0.95),
                 "excess_descending_s": round(e_down["excess_s"], 1),
+                "excess_descending_ci90_low_s": q(b_down, 0.05),
+                "excess_descending_ci90_high_s": q(b_down, 0.95),
                 "peak_share_ascending": round(float(peak[peak.key.isin(label_up)].exposure.sum()) / expo, 3) if expo > 0 else np.nan,
             }
         )

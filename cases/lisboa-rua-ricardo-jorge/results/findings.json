@@ -323,18 +323,18 @@
     {
       "id": "appraisal_B",
       "grade": "I",
-      "statement": "Opção B (um lado, sempre, nos três troços com estacionamento dos dois lados): em 10 anos, a 5%, o valor atual líquido é de −63 900 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (2 600 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 21 lugares retirados e a fiscalização (10 100 € por ano) e a obra (1 800 €): benefício/custo 0,24, entre −161 600 € e −38 300 € em 80% das simulações, probabilidade de ser positivo de 0%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 31 400 € (benefício/custo 1,51; probabilidade de ser positivo de 71%).",
+      "statement": "Opção B (um lado, sempre, nos três troços com estacionamento dos dois lados): em 10 anos, a 5%, o valor atual líquido é de −63 900 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (2 600 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 21 lugares retirados e a fiscalização (10 100 € por ano) e a obra (1 800 €): benefício/custo 0,24, entre −160 200 € e −38 000 € em 80% das simulações, probabilidade de ser positivo de 0%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 20 700 € (benefício/custo 1,33; probabilidade de ser positivo de 67%).",
       "values": {
         "npv": -63936.48,
         "bcr": 0.2449,
         "npv_p10_p90": [
-          -161570.43,
-          -38272.14
+          -160154.4,
+          -37989.92
         ],
-        "probability_positive": 0.0016,
-        "npv_extended": 31446.96,
-        "bcr_extended": 1.5063,
-        "probability_positive_extended": 0.7124
+        "probability_positive": 0.0015,
+        "npv_extended": 20688.27,
+        "bcr_extended": 1.3331,
+        "probability_positive_extended": 0.6716
       },
       "sources": [
         "delay",
@@ -348,18 +348,68 @@
     {
       "id": "appraisal_C",
       "grade": "I",
-      "statement": "Opção C (um lado, sempre, só no troço B2, o mais longo): em 10 anos, a 5%, o valor atual líquido é de −30 900 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (990 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 10 lugares retirados e a fiscalização (4 700 € por ano) e a obra (870 €): benefício/custo 0,21, entre −74 200 € e −17 600 € em 80% das simulações, probabilidade de ser positivo de 0%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 17 000 € (benefício/custo 1,54; probabilidade de ser positivo de 78%).",
+      "statement": "Opção C (um lado, sempre, só no troço B2, o mais longo): em 10 anos, a 5%, o valor atual líquido é de −30 900 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (990 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 10 lugares retirados e a fiscalização (4 700 € por ano) e a obra (870 €): benefício/custo 0,21, entre −73 500 € e −17 400 € em 80% das simulações, probabilidade de ser positivo de 0%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 11 600 € (benefício/custo 1,37; probabilidade de ser positivo de 74%).",
       "values": {
         "npv": -30941.42,
         "bcr": 0.2059,
         "npv_p10_p90": [
-          -74225.03,
-          -17582.64
+          -73537.92,
+          -17351.27
         ],
-        "probability_positive": 0.0014,
-        "npv_extended": 17015.57,
-        "bcr_extended": 1.5437,
-        "probability_positive_extended": 0.7753
+        "probability_positive": 0.0015,
+        "npv_extended": 11626.05,
+        "bcr_extended": 1.3715,
+        "probability_positive_extended": 0.7423
+      },
+      "sources": [
+        "delay",
+        "free_width",
+        "parking_removed",
+        "appraisal_inputs.csv"
+      ],
+      "method": "Análise custo-benefício incremental face a não fazer nada (Comissão Europeia, Economic Appraisal Vademecum 2021-2027), preços constantes de 2025; entradas, graus e fontes em appraisal_inputs.csv; o estudo completo está em appraisal.md.",
+      "caveat": "O núcleo conta só o tempo medido na ponta, mas converte-o em dinheiro, e aos lugares retirados, com valores unitários documentados, inferidos ou pressupostos (o grau de cada um está em appraisal_inputs.csv), e conta por inteiro o preço de estacionar noutro sítio, como se os parques perto estivessem cheios; a camada alargada junta mecanismos com valores pressupostos (grau P) até serem medidos; a segurança, o acesso de emergência e a qualidade de vida ficam fora das contas (critérios sem preço). Os pressupostos são testados nos seus intervalos (appraisal_switching.csv, appraisal_tornado.csv, appraisal_voi.csv)."
+    },
+    {
+      "id": "appraisal_A",
+      "grade": "I",
+      "statement": "Opção A (um lado, sempre, só no troço B1, à entrada sudoeste): em 10 anos, a 5%, o valor atual líquido é de −11 100 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (1 800 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 6 lugares retirados e a fiscalização (3 100 € por ano) e a obra (780 €): benefício/custo 0,57, entre −42 100 € e −3 000 € em 80% das simulações, probabilidade de ser positivo de 6%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 28 000 € (benefício/custo 2,24; probabilidade de ser positivo de 86%).",
+      "values": {
+        "npv": -11104.86,
+        "bcr": 0.5699,
+        "npv_p10_p90": [
+          -42144.03,
+          -2985.69
+        ],
+        "probability_positive": 0.0605,
+        "npv_extended": 27980.32,
+        "bcr_extended": 2.2439,
+        "probability_positive_extended": 0.8566
+      },
+      "sources": [
+        "delay",
+        "free_width",
+        "parking_removed",
+        "appraisal_inputs.csv"
+      ],
+      "method": "Análise custo-benefício incremental face a não fazer nada (Comissão Europeia, Economic Appraisal Vademecum 2021-2027), preços constantes de 2025; entradas, graus e fontes em appraisal_inputs.csv; o estudo completo está em appraisal.md.",
+      "caveat": "O núcleo conta só o tempo medido na ponta, mas converte-o em dinheiro, e aos lugares retirados, com valores unitários documentados, inferidos ou pressupostos (o grau de cada um está em appraisal_inputs.csv), e conta por inteiro o preço de estacionar noutro sítio, como se os parques perto estivessem cheios; a camada alargada junta mecanismos com valores pressupostos (grau P) até serem medidos; a segurança, o acesso de emergência e a qualidade de vida ficam fora das contas (critérios sem preço). Os pressupostos são testados nos seus intervalos (appraisal_switching.csv, appraisal_tornado.csv, appraisal_voi.csv)."
+    },
+    {
+      "id": "appraisal_D",
+      "grade": "I",
+      "statement": "Opção D (um lado, sempre, nos troços B1 e B2): em 10 anos, a 5%, o valor atual líquido é de −42 500 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (2 700 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 16 lugares retirados e a fiscalização (7 700 € por ano) e a obra (1 600 €): benefício/custo 0,34, entre −116 400 € e −22 000 € em 80% das simulações, probabilidade de ser positivo de 1%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 37 200 € (benefício/custo 1,76; probabilidade de ser positivo de 80%).",
+      "values": {
+        "npv": -42479.62,
+        "bcr": 0.3443,
+        "npv_p10_p90": [
+          -116365.06,
+          -22028.46
+        ],
+        "probability_positive": 0.0111,
+        "npv_extended": 37191.36,
+        "bcr_extended": 1.7622,
+        "probability_positive_extended": 0.8024
       },
       "sources": [
         "delay",
@@ -373,18 +423,18 @@
     {
       "id": "appraisal_E",
       "grade": "I",
-      "statement": "Opção E (um lado, das 7h às 20h nos dias úteis, nos três troços): em 10 anos, a 5%, o valor atual líquido é de −32 400 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (2 300 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 21 lugares retirados e a fiscalização (6 000 € por ano) e a obra (2 400 €): benefício/custo 0,36, entre −87 800 € e −20 200 € em 80% das simulações, probabilidade de ser positivo de 1%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 30 100 € (benefício/custo 1,71; probabilidade de ser positivo de 74%).",
+      "statement": "Opção E (um lado, das 7h às 20h nos dias úteis, nos três troços): em 10 anos, a 5%, o valor atual líquido é de −32 400 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (2 300 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 21 lugares retirados e a fiscalização (6 000 € por ano) e a obra (2 400 €): benefício/custo 0,36, entre −86 600 € e −20 100 € em 80% das simulações, probabilidade de ser positivo de 1%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 23 500 € (benefício/custo 1,56; probabilidade de ser positivo de 70%).",
       "values": {
         "npv": -32407.87,
         "bcr": 0.3626,
         "npv_p10_p90": [
-          -87818.03,
-          -20245.42
+          -86552.05,
+          -20092.32
         ],
-        "probability_positive": 0.0089,
-        "npv_extended": 30134.72,
-        "bcr_extended": 1.7112,
-        "probability_positive_extended": 0.7398
+        "probability_positive": 0.0087,
+        "npv_extended": 23515.55,
+        "bcr_extended": 1.555,
+        "probability_positive_extended": 0.7034
       },
       "sources": [
         "delay",
@@ -398,18 +448,18 @@
     {
       "id": "appraisal_G",
       "grade": "I",
-      "statement": "Opção G (um lado, das 16h às 20h nos dias úteis, nos três troços): em 10 anos, a 5%, o valor atual líquido é de −25 100 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (2 300 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 21 lugares retirados e a fiscalização (5 100 € por ano) e a obra (2 400 €): benefício/custo 0,42, entre −73 200 € e −13 600 € em 80% das simulações, probabilidade de ser positivo de 2%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 12 500 € (benefício/custo 1,33; probabilidade de ser positivo de 55%).",
+      "statement": "Opção G (um lado, das 16h às 20h nos dias úteis, nos três troços): em 10 anos, a 5%, o valor atual líquido é de −25 100 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (2 300 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 21 lugares retirados e a fiscalização (5 100 € por ano) e a obra (2 400 €): benefício/custo 0,42, entre −72 900 € e −13 700 € em 80% das simulações, probabilidade de ser positivo de 2%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 11 700 € (benefício/custo 1,31; probabilidade de ser positivo de 55%).",
       "values": {
         "npv": -25076.65,
         "bcr": 0.4237,
         "npv_p10_p90": [
-          -73150.41,
-          -13640.22
+          -72880.94,
+          -13662.94
         ],
-        "probability_positive": 0.0204,
-        "npv_extended": 12466.02,
-        "bcr_extended": 1.3325,
-        "probability_positive_extended": 0.5451
+        "probability_positive": 0.0184,
+        "npv_extended": 11718.13,
+        "bcr_extended": 1.3126,
+        "probability_positive_extended": 0.5462
       },
       "sources": [
         "delay",
@@ -423,18 +473,18 @@
     {
       "id": "appraisal_H",
       "grade": "I",
-      "statement": "Opção H (um lado, das 16h às 20h nos dias úteis, só no troço B2): em 10 anos, a 5%, o valor atual líquido é de −17 100 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (880 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 10 lugares retirados e a fiscalização (2 900 € por ano) e a obra (1 200 €): benefício/custo 0,29, entre −41 800 € e −10 200 € em 80% das simulações, probabilidade de ser positivo de 1%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 1 600 € (benefício/custo 1,07; probabilidade de ser positivo de 45%).",
+      "statement": "Opção H (um lado, das 16h às 20h nos dias úteis, só no troço B2): em 10 anos, a 5%, o valor atual líquido é de −17 100 € no núcleo, que conta só o tempo medido dos autocarros na ponta da tarde (880 € por ano), com valores unitários (4 inferidos e 11 pressupostos), contra o valor dos cerca de 10 lugares retirados e a fiscalização (2 900 € por ano) e a obra (1 200 €): benefício/custo 0,29, entre −41 600 € e −10 400 € em 80% das simulações, probabilidade de ser positivo de 1%. Juntando os mecanismos ainda não medidos, com valores não medidos (4 documentados, 8 inferidos e 11 pressupostos), é de 1 300 € (benefício/custo 1,05; probabilidade de ser positivo de 45%).",
       "values": {
         "npv": -17112.01,
         "bcr": 0.2941,
         "npv_p10_p90": [
-          -41781.86,
-          -10213.11
+          -41619.31,
+          -10402.72
         ],
-        "probability_positive": 0.008,
-        "npv_extended": 1606.34,
-        "bcr_extended": 1.0664,
-        "probability_positive_extended": 0.4478
+        "probability_positive": 0.0065,
+        "npv_extended": 1315.66,
+        "bcr_extended": 1.0544,
+        "probability_positive_extended": 0.4476
       },
       "sources": [
         "delay",

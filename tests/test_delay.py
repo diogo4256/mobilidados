@@ -238,3 +238,26 @@ def test_the_parts_of_the_stretch_add_up_to_it_against_the_same_controls(counted
     assert (parts.peak_share_ascending == 1.0).all()
     assert (parts.excess_ascending_s == parts.excess_s).all()
     assert parts.excess_descending_s.isna().all()
+
+
+def test_buses_slowed_together_by_a_busy_hour_do_not_read_as_meeting():
+    """Both headings crowd the street in the same hours (congestion), but within each hour they are independent: no
+    excess over chance read hour by hour, though the period's average chance would show one."""
+    rng = np.random.default_rng(0)
+    cfg = Delay(source="positions", s_from=0, s_to=100, peak_hours=[17, 18], off_peak_hours=[10], bootstrap=300)
+    snaps, rows = [], []
+    for day in range(40):
+        date = dt.date(2025, 3, 3) + dt.timedelta(days=day + 2 * (day // 5))  # working days only
+        for hour, busy in ((17, 0.6), (18, 0.05)):
+            for k in range(30):
+                t = pd.Timestamp(dt.datetime.combine(date, dt.time(hour, 2 * k)), tz="UTC")
+                snaps.append({"t": t, "date": date, "hour": hour, "weekday": True})
+                for h in (1, -1):
+                    if rng.random() < busy:  # each heading present independently, at the hour's rate
+                        rows.append({"t": t, "date": date, "hour": hour, "weekday": True, "heading": h, "s": rng.uniform(0, 100)})
+    on, snaps_df = pd.DataFrame(rows), pd.DataFrame(snaps)
+    out = delay.copresence(on, snaps_df, [delay.Part("all", 0.0, 100.0, True, "B1")], cfg).set_index("period")
+    peak = out.loc["peak"]
+    assert peak.chance_period < peak.share - 0.1  # against the whole period, the busy hour looks like meetings
+    assert abs(peak.share - peak.chance) < 0.03  # hour by hour, it does not
+    assert peak.p_value_by_day > 0.05

@@ -31,7 +31,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
   the excess on each section with parking on both sides and each junction between them, every part against the whole
   stretch's controls and passages, so the parts add up to the stretch, with the excess of the buses heading each way;
   and how often buses on each part have an oncoming bus on the street, against chance, with a p-value from resampling
-  whole working days. A junction counts for an option only for the buses heading into a section the option widens.
+  whole working days. Chance is read in the same hour of the same day: congestion that keeps both directions on the
+  street at once (the school run) would otherwise read as meetings (`chance_period` keeps the period-wide figure for
+  comparison). The excess of each direction carries its own 90% interval, and the summary has a row per direction. A
+  junction counts for an option only for the buses heading into a section the option widens.
 - **The inputs' rules** come from what they mean: a mechanism must come with every input it reads; a share's switching
   value is looked for in [0, 1] and a growth rate's above −100%, whatever range the case gives; the measured excess is
   drawn from its 90% interval as percentiles, not bounds; the options' shares of the excess are drawn together; the
