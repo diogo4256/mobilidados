@@ -29,8 +29,10 @@
       {
         "dimension": "passengers",
         "effects": {
+          "A": "+",
           "B": "++",
           "C": "+",
+          "D": "++",
           "E": "+",
           "G": "+",
           "H": "+"
@@ -39,14 +41,16 @@
         "id": "reliability",
         "indicator": "Dispersão do tempo de passagem; impasses por semana",
         "label": "Fiabilidade da viagem de autocarro (o stress de não saber quando se chega)",
-        "note": "Sem o estacionamento de um lado, dois autocarros cruzam-se sem esperar (6,91 m livres; precisam de 5,80 m com espelhos): acabam os impasses e o tempo perdido no cruzamento com a R. Cor. Marques Leitão. B em toda a rua e a toda a hora; C só no troço mais longo; E, G e H só nas horas em que vigoram.",
+        "note": "Sem o estacionamento de um lado, dois autocarros cruzam-se sem esperar (6,91 m livres; precisam de 5,80 m com espelhos): acabam os impasses e o tempo perdido no cruzamento com a R. Cor. Marques Leitão. B em toda a rua e a toda a hora; C só no troço mais longo; A só em B1, à entrada sudoeste, onde os autocarros para sudoeste esperam pelos que saem da paragem 11315; D em B1 e B2; E, G e H só nas horas em que vigoram.",
         "source": "without_parking.csv, width_budget.csv, delay_copresence.csv"
       },
       {
         "dimension": "network",
         "effects": {
+          "A": "+",
           "B": "+",
           "C": "+",
+          "D": "+",
           "E": "+",
           "G": "+",
           "H": "+"
@@ -61,8 +65,10 @@
       {
         "dimension": "residents",
         "effects": {
+          "A": "-",
           "B": "--",
           "C": "-",
+          "D": "--",
           "E": "-",
           "G": "-",
           "H": "-"
@@ -71,14 +77,16 @@
         "id": "residents",
         "indicator": "Minutos a mais por dia a procurar lugar e a andar; lugares de cargas e de pessoas com mobilidade reduzida",
         "label": "Qualidade de vida de quem estaciona na rua",
-        "note": "Cerca de 21 lugares em B, E e G; 10 em C e H; nas opções por horas, só nessas horas. O custo em dinheiro está nas contas; aqui fica o resto: a incerteza de encontrar lugar, as cargas e descargas, quem tem mobilidade reduzida.",
+        "note": "Cerca de 21 lugares em B, E e G; 16 em D; 10 em C e H; 6 em A; nas opções por horas, só nessas horas. O custo em dinheiro está nas contas; aqui fica o resto: a incerteza de encontrar lugar, as cargas e descargas, quem tem mobilidade reduzida.",
         "source": "appraisal_results.csv; cartografia municipal"
       },
       {
         "dimension": "environment",
         "effects": {
+          "A": "+",
           "B": "+",
           "C": "+",
+          "D": "+",
           "E": "+",
           "G": "+",
           "H": "+"
@@ -105,8 +113,10 @@
       {
         "dimension": "safety",
         "effects": {
+          "A": "+",
           "B": "+",
           "C": "+",
+          "D": "+",
           "E": "+",
           "G": "+",
           "H": "+"
@@ -121,8 +131,10 @@
       {
         "dimension": "policy",
         "effects": {
+          "A": "+",
           "B": "++",
           "C": "+",
+          "D": "+",
           "E": "+",
           "G": "+",
           "H": "+"
@@ -131,7 +143,7 @@
         "id": "design",
         "indicator": "Largura livre face ao perfil do manual (6,80 m entre faixas de estacionamento)",
         "label": "Referência municipal de desenho de rua",
-        "note": "Com estacionamento só de um lado, a largura livre passa a 6,91 m, acima dos 6,80 m do manual: em toda a rua em B, só no troço mais longo em C, e só nas horas em que vigoram em E, G e H.",
+        "note": "Com estacionamento só de um lado, a largura livre passa a 6,91 m, acima dos 6,80 m do manual: em toda a rua em B, só no troço mais longo em C, só em B1 em A, em B1 e B2 em D, e só nas horas em que vigoram em E, G e H.",
         "source": "Lisboa: o Desenho da Rua – Manual de espaço público, p. 152; standards_comparison.csv"
       },
       {
@@ -301,6 +313,37 @@
         "label": "um lado, sempre, só no troço B2, o mais longo",
         "parking_share": null,
         "signs": 2
+      },
+      {
+        "blocks": [
+          "B1"
+        ],
+        "compliance": "compliance_permanent",
+        "days": "all",
+        "hours": [
+          0,
+          24
+        ],
+        "id": "A",
+        "label": "um lado, sempre, só no troço B1, à entrada sudoeste",
+        "parking_share": null,
+        "signs": 2
+      },
+      {
+        "blocks": [
+          "B1",
+          "B2"
+        ],
+        "compliance": "compliance_permanent",
+        "days": "all",
+        "hours": [
+          0,
+          24
+        ],
+        "id": "D",
+        "label": "um lado, sempre, nos troços B1 e B2",
+        "parking_share": null,
+        "signs": 4
       },
       {
         "blocks": [
@@ -566,7 +609,7 @@
         "high": 8.0,
         "label": "Excesso por passagem fora da ponta (todos os dias)",
         "low": 0.0,
-        "source": "Inferido, não medido: o método compara a ponta com o resto do dia, que é a sua base, e não pode medir o resto do dia. O valor central não é o escrito no caso (3,0, usado só sem esta derivação): é o excesso medido na ponta multiplicado pela razão entre o excesso de encontros fora da ponta e na ponta, no cruzamento onde os autocarros comprovadamente se encontram (delay_copresence.csv): admite o mesmo tempo perdido por encontro. Mínimo 0: fora da ponta, o tempo no troço é igual ao dos troços de controlo à mesma escala (delay_by_hour.csv), e o excesso de encontros fora da ponta não é significativo (p ≈ 0,10). Os registos de passagem pedidos à Carris medem-no",
+        "source": "Inferido, não medido: o método compara a ponta com o resto do dia, que é a sua base, e não pode medir o resto do dia. O valor central (que substitui o 3,0 configurado) é o excesso medido na ponta multiplicado pela razão entre o excesso de encontros fora da ponta e na ponta, no cruzamento onde os autocarros comprovadamente se encontram (delay_copresence.csv): admite o mesmo tempo perdido por encontro. Mínimo 0: fora da ponta, o tempo no troço é igual ao dos troços de controlo à mesma escala (delay_by_hour.csv), e o excesso de encontros fora da ponta, contra o acaso lido hora a hora, não é significativo (p ≈ 0,25). Os registos de passagem pedidos à Carris medem-no",
         "unit": "s"
       },
       "other_vehicle_share": {
@@ -575,7 +618,7 @@
         "high": 1.0,
         "label": "Parte do atraso nos cruzamentos sem autocarros em sentido contrário que se deve a ligeiros, furgões e pesados",
         "low": 0.0,
-        "source": "O Código da Estrada exige «distância lateral suficiente» entre veículos que se cruzam (art. 18.º, n.º 2). Com as margens dos guias de desenho de ruas (CIHT 2018, B.2.2: 6,2 m para dois autocarros), um autocarro também não se cruza com um ligeiro, um furgão ou um pesado em 4,90 m (passing_practice.csv); no cruzamento da R. Constantino Fernandes perdem-se 3,9 s sem mais autocarros em sentido contrário do que o acaso dá. Admite-se que metade se deve a esses encontros, que a supressão também resolve; a outra metade, ao trânsito do cruzamento. Uma contagem classificada com vídeo fixa-o",
+        "source": "O Código da Estrada exige «distância lateral suficiente» entre veículos que se cruzam (art. 18.º, n.º 2). Com as margens dos guias de desenho de ruas (CIHT 2018, B.2.2: 6,2 m para dois autocarros), um autocarro também não se cruza com um ligeiro, um furgão ou um pesado em 4,90 m (passing_practice.csv); no cruzamento da R. Constantino Fernandes, os autocarros para sudoeste perdem 8,1 s (90%: 4,0 a 12,7) à entrada de B2, sem mais autocarros em sentido contrário do que o acaso dá na mesma hora (delay_copresence.csv). Os autocarros não são mais frequentes entre as 17h e as 18h do que noutras horas (trips_per_hour.csv), mas é aí que o atraso se concentra (delay_by_hour.csv): o resto do trânsito dessa hora explica-o melhor do que os encontros entre autocarros. Admite-se que metade se deve a veículos em sentido contrário no troço seguinte, que a supressão também resolve; a outra metade, ao trânsito do próprio cruzamento. Uma contagem classificada com vídeo fixa-o",
         "unit": ""
       },
       "room_nearby": {

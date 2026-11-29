@@ -130,9 +130,10 @@ A bus held at a junction is held for the section it is about to enter, so a junc
 the buses heading into a section the option widens: all of the junction's excess where the sections on both sides
 are widened, else the share of the peak passages that head that way times their excess. Shares are of the sum of the
 parts' excesses. In Rua Ricardo Jorge, more than half the excess sits at the two junctions between the narrow
-sections; at the first one (R. Cor. Marques Leitão), buses have an oncoming bus present 26% of the time against 11% by
-chance (p ≈ 0.0005 resampling whole days), and at the second, no more than chance: the central attribution counts the
-first junction and not the second. At that junction, the excess is that of the buses heading south-west, into B1;
+sections; at the first one (R. Cor. Marques Leitão), buses have an oncoming bus present 26% of the time against 16% by
+chance in the same hour (p ≈ 0.0015 resampling whole days; 11% against the period's average chance, which congestion
+inflates), and at the second, no more than chance: the central attribution counts the first junction and not the
+second. At that junction, the excess is that of the buses heading south-west, into B1;
 those heading north-east, into B2, lose nothing there. So an option that widens B2 alone does not remove it.
 The same share applies off-peak: where the time is lost along the stretch does not depend on the hour. With `offpeak_scales_with_service`, an off-peak passage on a Saturday or a Sunday counts at that day's buses ÷ a
 working day's (`appraisal.offpeak_scale`): the off-peak excess is inferred from working days, and with fewer buses

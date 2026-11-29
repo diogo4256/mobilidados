@@ -31,10 +31,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
   the excess on each section with parking on both sides and each junction between them, every part against the whole
   stretch's controls and passages, so the parts add up to the stretch, with the excess of the buses heading each way;
   and how often buses on each part have an oncoming bus on the street, against chance, with a p-value from resampling
-  whole working days. A junction counts for an option only for the buses heading into a section the option widens.
-  The stretch, every part and each direction are resampled on the very same days (`delay_replicates.csv`), and the
-  simulation draws the measured excess and every option's share from those resamples together; a simulation with a
-  known delay for one direction at a junction checks the split.
+  whole working days. Chance is read in the same hour of the same day: congestion that keeps both directions on the
+  street at once (the school run) would otherwise read as meetings (`chance_period` keeps the period-wide figure for
+  comparison). The excess of each direction carries its own 90% interval, and the summary has a row per direction. A
+  junction counts for an option only for the buses heading into a section the option widens. The stretch, every part
+  and each direction are resampled on the very same days (`delay_replicates.csv`), and the simulation draws the
+  measured excess and every option's share from those resamples together; a simulation with a known delay for one
+  direction at a junction checks the split.
 - **The inputs' rules** come from what they mean: a mechanism must come with every input it reads; a share's switching
   value is looked for in [0, 1] and a growth rate's above −100%, whatever range the case gives; the measured excess is
   drawn with its sampling uncertainty, from the day resamples; which junctions count is one uncertainty for every
@@ -69,17 +72,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - docs/field/: templates for the three counts anyone can make in the street (free places at night, deadlocks,
   traffic), each replacing an assumed input with a measured one.
 - Rua Ricardo Jorge: more than half the peak excess sits at the junctions between the narrow sections. At the first
-  one (R. Cor. Marques Leitão) buses have an oncoming bus present 26% of the time against 11% by chance (p ≈ 0.0005,
-  resampling whole days), and the excess there is that of the buses heading south-west, into B1. In the core, no option
-  pays for the places it removes, even with room in the car parks: the one that loses least, one side from 16h to 20h
-  on working days in section B2 only, has an NPV of about −€17,100 (−€7,300 with room in the car parks). In the
-  extended layer, one side in all three sections, always (about 21 places), has the highest expected NPV (about
-  €31,600; €31,400 at central values, benefit/cost 1.51), is positive in 69% of the simulations and is the best choice
-  in 47% (doing nothing, 19%). That result rests on values not measured: room in the car parks (about €28,900 of it,
-  assumed), the passengers who board after the street (about €27,000, inferred) and room nearby (about €19,000,
-  assumed), and on an off-peak delay derived from meetings that cannot be told from chance. A passing
-  place in B2 would need to save 7.5 s per peak passage, more than the 4 s the measured delay holds there. Carris's
-  passage records, a night count of free places and a count of the traffic in the street would settle the rest.
+  one (R. Cor. Marques Leitão) buses have an oncoming bus present 26% of the time against 16% by chance in the same
+  hour (p ≈ 0.0015, resampling whole days), and the excess there is that of the buses heading south-west, into B1:
+  7.9 s (90%: 4.0 to 11.9 s), against −0.1 s for those heading into B2. In the core, no option pays for the places it
+  removes while the car parks nearby are taken as full: the one that loses least, one side always in section B1 alone,
+  has an NPV of about −€11,100, and about +€5,100 if those car parks have room, which nobody has counted. In the
+  extended layer, one side always in B1 and B2 has the highest expected NPV (about €43,200; €37,200 at central values,
+  benefit/cost 1.76), is positive in 79% of the simulations and is the best choice in 48% (doing nothing, 10%); B1
+  alone has the highest benefit/cost (2.24). That result rests on values not measured: the passengers who board after
+  the street (about €25,200 of it, inferred), room in the car parks (about €22,000, assumed) and room nearby (about
+  €14,400, assumed), and on an off-peak delay derived from meetings that cannot be told from chance (p ≈ 0.25). A
+  passing place in B2 would need to save 7.5 s per peak passage, more than the 4 s the measured delay holds there.
+  Carris's passage records, a night count of free places and a count of the traffic in the street would settle the
+  rest.
 
 ## [0.4.0] - 2026-11-15
 
