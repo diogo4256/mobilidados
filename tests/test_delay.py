@@ -221,3 +221,126 @@ def test_a_trip_seen_at_the_same_place_twice_counts_in_the_hour_it_was_first_see
     for rows in (pos, pos.iloc[::-1]):
         lam = delay.trips_per_hour(rows, [r]).set_index("slot").trips
         assert lam.to_dict() == {pd.Timestamp("2026-01-05 10:00", tz="UTC"): 2}
+
+
+def test_the_parts_of_the_stretch_add_up_to_it_against_the_same_controls(counted):
+    placed, snaps = counted
+    axis = LineString([(X0 + STRETCH[0], Y0), (X0 + STRETCH[1], Y0)])
+    cuts = delay.parts([(0.0, 60.0, "B1")], 0.0, STRETCH[1] - STRETCH[0])
+    parts, replicates = delay.by_part(placed, snaps, cuts, CFG, [route()], axis)
+    d, _ = delay.daily(placed, snaps, [route()], CFG)
+    whole = delay.estimate(d, 2 * CFG.control_m)["excess_s"]
+    assert list(parts.block) == ["B1", ""]
+    # measured against the same controls and passages, the parts' excesses add up to the stretch's (to the rounding)
+    assert parts.excess_s.sum() == pytest.approx(whole, abs=0.1 * len(parts))
+    assert parts.excess_s.sum() == pytest.approx(truth()["excess_s"], rel=0.12)
+    # every bus runs towards increasing s: all the passages head that way, and their excess is the part's
+    assert (parts.peak_share_ascending == 1.0).all()
+    assert (parts.excess_ascending_s == parts.excess_s).all()
+    assert parts.excess_descending_s.isna().all()
+
+    # resampled on the very same days, the parts add up to the stretch in every replicate, not only on average
+    wide = replicates.pivot(index="replicate", columns="part", values="excess_s")
+    np.testing.assert_allclose(wide[list(parts.part)].sum(axis=1), wide[""], atol=0.05 * len(parts))
+    assert len(wide) == CFG.bootstrap
+
+
+def simulate_both_ways(
+    days: list[dt.date], junction: tuple[float, float], headway_s: float = 300, seed: int = 5
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Buses both ways along the same 4 km street, sampled as ``simulate`` does. At peak everything runs slower, and
+    the buses running towards +x crawl through ``junction`` (x along the street, m): they are held there, the others
+    are not."""
+    rng = np.random.default_rng(seed)
+    kmh = 1 / 3.6
+
+    def x_at(t: float, peak: bool, up: bool) -> float:
+        v = (15 if peak else 20) * kmh
+        if not up or not peak:
+            m = t * v
+            return (m if up else ROUTE_M - m) if m <= ROUTE_M else np.nan
+        a, b = junction
+        slow = 3 * kmh
+        ta, tb = a / v, a / v + (b - a) / slow
+        m = t * v if t < ta else a + (t - ta) * slow if t < tb else b + (t - tb) * v
+        return m if m <= ROUTE_M else np.nan
+
+    snaps, rows = [], []
+    for day in days:
+        start = pd.Timestamp(day, tz="Europe/Lisbon") + pd.Timedelta(hours=9)
+        end = start + pd.Timedelta(hours=11)
+        departures = pd.date_range(start - pd.Timedelta(minutes=30), end, freq=f"{int(headway_s)}s")
+        t = start
+        while t < end:
+            snap, seen = t.tz_convert("UTC"), 0
+            for k, dep in enumerate(departures):
+                for up, direction in ((True, "0"), (False, "1")):
+                    reported = snap - pd.Timedelta(seconds=10)
+                    x = x_at((reported - dep.tz_convert("UTC")).total_seconds(), dep.hour in (17, 18), up)
+                    if np.isnan(x) or x < 0 or x > ROUTE_M:
+                        continue
+                    lon, lat = TO_LL.transform(X0 + x, Y0)
+                    rows.append([snap.strftime(SNAPSHOT_TIME), f"{day}-{direction}-{k}", "R_0", direction, f"v{direction}{k % 20}",
+                                 reported.strftime("%Y-%m-%d %H:%M:%S"), f"{lat:.7f}", f"{lon:.7f}", "IN_TRANSIT_TO", "", ""])  # fmt: skip
+                    seen += 1
+            snaps.append([snap.strftime(SNAPSHOT_TIME), 200, seen, seen])
+            t += pd.Timedelta(seconds=int(rng.integers(60, 300)))
+    pos = pd.DataFrame(rows, columns=["snapshot", "trip_id", "route_id", "direction_id", "vehicle_id", "timestamp", "latitude",
+                                      "longitude", "current_status", "stop_id", "current_stop_sequence"])  # fmt: skip
+    return pos, pd.DataFrame(snaps, columns=["snapshot", "vehicles", "vehicles_on_routes", "positions_kept"])
+
+
+def test_the_delay_at_a_junction_goes_to_the_direction_held_there():
+    # the street's stretch runs from x = 2000 to 2145 m; the junction is its 60-80 m, between two narrow sections
+    junction = (2060.0, 2080.0)
+    pos, snaps = simulate_both_ways(weekdays(30), junction)
+    pos, snaps = delay.load(pos, snaps, CFG.time_zone, "UTC")
+    up_line = LineString([(X0, Y0), (X0 + ROUTE_M, Y0)])
+    down_line = LineString([(X0 + ROUTE_M, Y0), (X0, Y0)])
+    rts = []
+    for direction, line, stretch in ((0, up_line, STRETCH), (1, down_line, (ROUTE_M - STRETCH[1], ROUTE_M - STRETCH[0]))):
+        controls, reach = delay.windows(line, *stretch, CFG)
+        rts.append(delay.Route("R_0", direction, "R", f"R_{direction}", line, stretch, controls, reach, f"R {direction}"))
+    placed = delay.place(pos, rts, CRS, CFG.max_offset_m)
+    axis = LineString([(X0 + STRETCH[0], Y0), (X0 + STRETCH[1], Y0)])
+    cuts = delay.parts([(0.0, 60.0, "B1"), (80.0, 145.0, "B2")], 0.0, STRETCH[1] - STRETCH[0])
+    parts, _ = delay.by_part(placed, snaps, cuts, CFG, rts, axis)
+    gap = parts.set_index("block").loc[""]
+    kmh = 1 / 3.6
+    # held: 20 m at 3 km/h instead of 15, against an off-peak 20 km/h scaled by the controls' 20/15: 24 - 4.8 = 19.2 s
+    held = 20 / (3 * kmh) - 20 / (20 * kmh) * 20 / 15
+    assert gap.excess_ascending_s == pytest.approx(held, rel=0.2)
+    assert abs(gap.excess_descending_s) < 0.15 * held  # the others are not held there
+    assert gap.peak_share_ascending == pytest.approx(0.5, abs=0.05)
+    # so widening the section the held buses head into (B2) removes the junction's delay; widening B1 does not
+    cop = pd.DataFrame({"part": parts.part, "period": "peak", "p_value": [0.5, 0.001, 0.5]})
+    from mobilidados import appraisal
+
+    into_b2, into_b1 = (appraisal.attribution(parts, cop, [b], 0.01)[1] for b in ("B2", "B1"))
+    b2 = parts.set_index("block").loc["B2"].excess_s
+    assert into_b2 == pytest.approx((b2 + gap.peak_share_ascending * gap.excess_ascending_s) / parts.excess_s.sum(), abs=0.01)
+    assert into_b2 > 0.8  # nearly all the delay is the held buses' at the junction
+    assert into_b1 < 0.1  # widening the section behind them frees none of it
+
+
+def test_buses_slowed_together_by_a_busy_hour_do_not_read_as_meeting():
+    """Both headings crowd the street in the same hours (congestion), but within each hour they are independent: no
+    excess over chance read hour by hour, though the period's average chance would show one."""
+    rng = np.random.default_rng(0)
+    cfg = Delay(source="positions", s_from=0, s_to=100, peak_hours=[17, 18], off_peak_hours=[10], bootstrap=300)
+    snaps, rows = [], []
+    for day in range(40):
+        date = dt.date(2025, 3, 3) + dt.timedelta(days=day + 2 * (day // 5))  # working days only
+        for hour, busy in ((17, 0.6), (18, 0.05)):
+            for k in range(30):
+                t = pd.Timestamp(dt.datetime.combine(date, dt.time(hour, 2 * k)), tz="UTC")
+                snaps.append({"t": t, "date": date, "hour": hour, "weekday": True})
+                for h in (1, -1):
+                    if rng.random() < busy:  # each heading present independently, at the hour's rate
+                        rows.append({"t": t, "date": date, "hour": hour, "weekday": True, "heading": h, "s": rng.uniform(0, 100)})
+    on, snaps_df = pd.DataFrame(rows), pd.DataFrame(snaps)
+    out = delay.copresence(on, snaps_df, [delay.Part("all", 0.0, 100.0, True, "B1")], cfg).set_index("period")
+    peak = out.loc["peak"]
+    assert peak.chance_period < peak.share - 0.1  # against the whole period, the busy hour looks like meetings
+    assert abs(peak.share - peak.chance) < 0.03  # hour by hour, it does not
+    assert peak.p_value_by_day > 0.05

@@ -43,8 +43,9 @@ operation as recorded in the archive, not the timetable.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
-from typing import Any
+from typing import Any, NamedTuple
 
 import numpy as np
 import pandas as pd
@@ -313,19 +314,30 @@ def estimate(d: pd.DataFrame, controls_m: float) -> dict[str, float]:
     return {k: float(v[0]) for k, v in _from_sums(s[:1], s[1:], controls_m).items()}
 
 
-def bootstrap(d: pd.DataFrame, controls_m: float, reps: int, seed: int) -> pd.DataFrame:
+def day_weights(n_days: int, reps: int, seed: int) -> np.ndarray:
+    """``reps`` resamplings of ``n_days`` whole days with replacement (deterministic for a given seed): how often each
+    day is drawn in each replicate."""
+    rng = np.random.default_rng(seed)
+    return np.stack([np.bincount(rng.integers(0, n_days, n_days), minlength=n_days) for _ in range(reps)]).astype(float)
+
+
+def bootstrap(
+    d: pd.DataFrame, controls_m: float, reps: int, seed: int, days: list[Any] | None = None, w: np.ndarray | None = None
+) -> pd.DataFrame:
     """The estimates on ``reps`` resamplings of whole days, with replacement (deterministic for a given seed): each
-    replicate draws as many days as there are, and weights each day by how often it was drawn."""
-    days = np.array(sorted(d.date.unique()))
+    replicate draws as many days as there are, and weights each day by how often it was drawn. Give ``days`` and
+    their weights ``w`` (``day_weights``) to resample several tables on the very same days: their replicates are then
+    joint, as the stretch, its parts and each direction need to be."""
+    days_ = np.array(sorted(d.date.unique()) if days is None else days)
     per = d.groupby(["period", "date"])[SUMS].sum()
     arrays = {
-        p: per.loc[p].reindex(days, fill_value=0).to_numpy(dtype=float)
+        p: per.loc[p].reindex(days_, fill_value=0).to_numpy(dtype=float)
         if p in per.index.get_level_values(0)
-        else np.zeros((len(days), len(SUMS)))
+        else np.zeros((len(days_), len(SUMS)))
         for p in (PEAK, OFF)
     }
-    rng = np.random.default_rng(seed)
-    w = np.stack([np.bincount(rng.integers(0, len(days), len(days)), minlength=len(days)) for _ in range(reps)]).astype(float)
+    if w is None:
+        w = day_weights(len(days_), reps, seed)
     return pd.DataFrame(_from_sums(w @ arrays[PEAK], w @ arrays[OFF], controls_m))
 
 
@@ -457,7 +469,13 @@ def analyse(
     ages = ages_by_place(pos, rts, cfg.max_age_s).set_index("where").share_too_old
     selection |= {"share_too_old_on_stretch": float(ages[STRETCH]), "share_too_old_on_controls": float(ages[CONTROL])}
     years = sorted({day.year for day in d.date})
-    scopes = {"all": d} | {r.label: d[d.key == r.label] for r in rts} | {str(y): d[pd.to_datetime(d.date).dt.year == y] for y in years}
+    up = {r.label for r in rts if heading(r, axis) == 1}
+    scopes = (
+        {"all": d}
+        | {"ascending": d[d.key.isin(up)], "descending": d[~d.key.isin(up)]}  # by direction along the street (s rising, falling)
+        | {r.label: d[d.key == r.label] for r in rts}
+        | {str(y): d[pd.to_datetime(d.date).dt.year == y] for y in years}
+    )
     variants = []
     for name, change in sensitivity(cfg).items():
         v = cfg.model_copy(update=change)
@@ -492,3 +510,218 @@ def analyse(
 def routes_with(rts: list[Route], cfg: Delay) -> list[Route]:
     """The same routes with their controls and reach recomputed for ``cfg`` (sensitivity variants)."""
     return [replace(r, controls=c, reach=reach) for r in rts for c, reach in [windows(r.line, *r.stretch, cfg)]]
+
+
+# --- where the excess sits along the stretch ------------------------------------------------------------------------
+class Part(NamedTuple):
+    """A piece of the stretch: a section with parking on both sides (``block`` names it) or what lies between two."""
+
+    name: str
+    start: float
+    end: float
+    narrow: bool
+    block: str = ""
+
+
+def parts(narrow: list[tuple[float, float, str]], s_from: float, s_to: float) -> list[Part]:
+    """The stretch cut into the sections with parking on both sides (``narrow``: their extents) and what lies between
+    them, in order along the street, covering it from ``s_from`` to ``s_to`` without a hole. A piece shorter than 5 m
+    is joined to the piece before it (the first, to the one after it), so every position falls in exactly one part."""
+    pieces: list[tuple[float, float, bool, str]] = []
+    s = s_from
+    for a, z, block in sorted(narrow):
+        a, z = max(a, s_from, s), min(z, s_to)
+        if z <= a:
+            continue
+        if a > s:
+            pieces.append((s, a, False, ""))
+        pieces.append((a, z, True, block))
+        s = z
+    if s_to > s:
+        pieces.append((s, s_to, False, ""))
+    merged: list[tuple[float, float, bool, str]] = []
+    for a, z, nar, block in pieces:
+        if merged and z - a < 5:
+            merged[-1] = (merged[-1][0], z, merged[-1][2], merged[-1][3])
+        else:
+            merged.append((a, z, nar, block))
+    if len(merged) > 1 and merged[0][1] - merged[0][0] < 5:
+        merged[:2] = [(merged[0][0], merged[1][1], merged[1][2], merged[1][3])]
+    return [Part(f"{block} {a:g}–{z:g} m" if nar else f"{a:g}–{z:g} m", a, z, nar, block) for a, z, nar, block in merged]
+
+
+def binomial_tail(k: int, n: int, p: float) -> float:
+    """P(X ≥ k) for X ~ Binomial(n, p), exactly (log-space sums, no extra dependency)."""
+    if k <= 0:
+        return 1.0
+    if p <= 0:
+        return 0.0
+    if p >= 1:
+        return 1.0
+    log = [
+        math.lgamma(n + 1) - math.lgamma(i + 1) - math.lgamma(n - i + 1) + i * math.log(p) + (n - i) * math.log1p(-p)
+        for i in range(k, n + 1)
+    ]
+    top = max(log)
+    return float(min(1.0, math.exp(top) * sum(math.exp(x - top) for x in log)))
+
+
+def copresence(on: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: Delay) -> pd.DataFrame:
+    """For buses seen on each part of the stretch on working days, at peak and off-peak: how often a bus in the other
+    direction was on the street at the same snapshot, against how often one is there by chance, with p-values.
+
+    ``on``: fresh positions on the street with ``s`` (along the axis) and ``heading``; ``prepare`` must have run on both.
+    A part where buses are held with an oncoming bus present more often than chance is where they meet it.
+
+    Chance is read in the same hour of the same day (``chance``): the share of that hour's snapshots with a bus of the
+    other heading on the street. Congestion that slows both directions at once (the school run, a queue at a junction)
+    keeps buses of both headings on the street together without any meeting between them; against the whole period's
+    snapshots (``chance_period``, kept to show the difference) it would read as one. Positions of the same bus held in
+    the same standoff are not independent either, so ``p_value_by_day`` resamples whole working days (``cfg.bootstrap``
+    times, seed ``cfg.seed``): the share of resamples in which the excess over chance is not positive, with the 90%
+    interval of that excess. ``p_value`` is the binomial tail at the mean chance, for reference."""
+    on = on[on.weekday].assign(period=lambda d: period_of(d.hour, cfg))
+    on = on[on.period != ""]
+    work = snaps[snaps.weekday].assign(period=lambda d: period_of(d.hour, cfg))
+    present = on.groupby("t").heading.agg(set)
+    on = on.assign(opposing=[(-h) in present.get(t, set()) for t, h in zip(on.t, on.heading, strict=True)])
+    rows = []
+    rng = np.random.default_rng(cfg.seed)
+    for period in (PEAK, OFF):
+        w = work[work.period == period]
+        times = set(w.t)
+        o = on[(on.period == period) & on.t.isin(times)]
+        # chance, per hour of each day: the share of that hour's snapshots with a bus of each heading on the street
+        n_snaps = w.groupby(["date", "hour"]).t.nunique()
+        seen = o.drop_duplicates(["t", "heading"])
+        hourly = {
+            h: (seen[seen.heading == h].groupby(["date", "hour"]).size().reindex(n_snaps.index, fill_value=0) / n_snaps).to_dict()
+            for h in (1, -1)
+        }
+        flat = {h: len(set(o[o.heading == h].t)) / len(times) if times else np.nan for h in (1, -1)}
+        days = sorted(set(w.date))
+        pick = rng.integers(0, len(days), size=(cfg.bootstrap, len(days))) if days else np.zeros((0, 0), int)
+        for name, a, b, narrow, block in cuts:
+            g = o[o.s.between(a, b, inclusive="left" if b < cuts[-1].end else "both")]
+            keys = list(zip(g.date, g.hour, strict=True))
+            p_each = np.array([float(hourly[-h].get(k, 0.0)) for h, k in zip(g.heading, keys, strict=True)], dtype=float)
+            hit = g.opposing.to_numpy(bool)
+            k, n = int(hit.sum()), len(g)
+            p0 = float(p_each.mean()) if n else np.nan
+            p_flat = float(np.mean([flat[-h] for h in g.heading])) if n else np.nan
+            by_day = pd.DataFrame({"date": g.date.to_numpy(), "x": hit - p_each}).groupby("date").x.agg(["sum", "size"])
+            by_day = by_day.reindex(days, fill_value=0)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                excess_b = by_day["sum"].to_numpy(float)[pick].sum(axis=1) / by_day["size"].to_numpy(float)[pick].sum(axis=1)
+            excess_b = excess_b[np.isfinite(excess_b)]
+            rows.append(
+                {
+                    "part": name,
+                    "block": block,
+                    "narrow": narrow,
+                    "period": period,
+                    "positions": n,
+                    "with_oncoming_bus": k,
+                    "share": round(k / n, 3) if n else np.nan,
+                    "chance": round(p0, 3),
+                    "chance_period": round(p_flat, 3),
+                    "p_value": binomial_tail(k, n, p0) if n and np.isfinite(p0) else np.nan,
+                    "excess_ci90_low": round(float(np.quantile(excess_b, 0.05)), 3) if len(excess_b) else np.nan,
+                    "excess_ci90_high": round(float(np.quantile(excess_b, 0.95)), 3) if len(excess_b) else np.nan,
+                    "p_value_by_day": float((1 + (excess_b <= 0).sum()) / (1 + len(excess_b))) if len(excess_b) else np.nan,
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def part_routes(rts: list[Route], axis: LineString, a: float, b: float) -> list[Route]:
+    """The routes with their stretch cut down to the part of the axis from ``a`` to ``b``: the controls and the reach
+    stay those of the whole stretch, so every part is measured against the same controls and the same passages."""
+    pa, pb = axis.interpolate(a), axis.interpolate(b)
+    return [replace(r, stretch=(min(m0, m1), max(m0, m1))) for r in rts for m0, m1 in [(r.line.project(pa), r.line.project(pb))]]
+
+
+def by_part(
+    placed: pd.DataFrame, snaps: pd.DataFrame, cuts: list[Part], cfg: Delay, rts: list[Route], axis: LineString
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The ratio and the excess (with their 90% intervals) on each part of the stretch, against the stretch's own
+    controls (``part_routes``); ``placed`` are the positions placed on ``rts`` (``place``).
+
+    Each part also gives the excess of the buses in each direction along the street (``excess_ascending_s``: those
+    running towards increasing s, which enter the part after it next; ``excess_descending_s``: the others), with their
+    90% intervals, and the share of the peak passages that run each way (``peak_share_ascending``): a bus held at a
+    junction is held for the section it is about to enter, so widening one section frees only the buses heading into it.
+
+    Returns the table and the replicates behind it (``delay_replicates``): the whole stretch, every part and each
+    direction resampled on the very same days, so what is computed from several of them (an option's share of the
+    excess) keeps their joint uncertainty."""
+    pos = placed.copy()
+    prepare(pos, snaps, cfg)
+    up = {r.key for r in rts if heading(r, axis) == 1}
+    controls_m = 2 * cfg.control_m
+    whole, _ = daily(pos, snaps, rts, cfg)
+    days = sorted(whole.date.unique())
+    w = day_weights(len(days), cfg.bootstrap, cfg.seed)
+    reps = [pd.DataFrame({"replicate": range(cfg.bootstrap), "part": "", "excess_s": bootstrap(whole, controls_m, 0, 0, days, w).excess_s})]
+
+    def q(x: pd.Series, at: float) -> float:
+        return round(float(x.quantile(at)), 1) if x.notna().any() else np.nan
+
+    rows = []
+    for name, a, b, narrow, block in cuts:
+        rp = part_routes(rts, axis, a, b)
+        d, _ = daily(pos, snaps, rp, cfg)
+        e, bt = estimate(d, controls_m), bootstrap(d, controls_m, 0, 0, days, w)
+        label_up = {r.label for r in rp if r.key in up}
+        d_up, d_down = d[d.key.isin(label_up)], d[~d.key.isin(label_up)]
+        nan = pd.Series(np.nan, index=range(cfg.bootstrap))
+        e_up = estimate(d_up, controls_m) if len(d_up) else {"excess_s": np.nan}
+        e_down = estimate(d_down, controls_m) if len(d_down) else {"excess_s": np.nan}
+        b_up = bootstrap(d_up, controls_m, 0, 0, days, w).excess_s if len(d_up) else nan
+        b_down = bootstrap(d_down, controls_m, 0, 0, days, w).excess_s if len(d_down) else nan
+        peak = d[d.period == PEAK]
+        expo = float(peak.exposure.sum())
+        rows.append(
+            {
+                "part": name,
+                "block": block,
+                "narrow": narrow,
+                "from_m": a,
+                "to_m": b,
+                "length_m": round(b - a, 1),
+                "ratio": round(e["ratio"], 3),
+                "ratio_ci90_low": round(float(bt.ratio.quantile(0.05)), 3),
+                "ratio_ci90_high": round(float(bt.ratio.quantile(0.95)), 3),
+                "excess_s": round(e["excess_s"], 1),
+                "excess_ci90_low_s": q(bt.excess_s, 0.05),
+                "excess_ci90_high_s": q(bt.excess_s, 0.95),
+                "excess_ascending_s": round(e_up["excess_s"], 1),
+                "excess_ascending_ci90_low_s": q(b_up, 0.05),
+                "excess_ascending_ci90_high_s": q(b_up, 0.95),
+                "excess_descending_s": round(e_down["excess_s"], 1),
+                "excess_descending_ci90_low_s": q(b_down, 0.05),
+                "excess_descending_ci90_high_s": q(b_down, 0.95),
+                "peak_share_ascending": round(float(peak[peak.key.isin(label_up)].exposure.sum()) / expo, 3) if expo > 0 else np.nan,
+            }
+        )
+        reps.append(pd.DataFrame({"replicate": range(cfg.bootstrap), "part": name, "excess_s": bt.excess_s.to_numpy(),
+                                  "excess_ascending_s": b_up.to_numpy(), "excess_descending_s": b_down.to_numpy()}))  # fmt: skip
+    replicates = pd.concat(reps, ignore_index=True)
+    replicates[["excess_s", "excess_ascending_s", "excess_descending_s"]] = replicates[
+        ["excess_s", "excess_ascending_s", "excess_descending_s"]
+    ].round(2)
+    return pd.DataFrame(rows), replicates
+
+
+def on_axis(placed: pd.DataFrame, rts: list[Route], axis: LineString, crs: int, near_m: float = 12.0) -> pd.DataFrame:
+    """Fresh positions on the street itself (within ``near_m`` of the axis), with ``s`` along it and their ``heading``."""
+    x, y = Transformer.from_crs(4326, crs, always_xy=True).transform(
+        placed.longitude.astype(float).to_numpy(), placed.latitude.astype(float).to_numpy()
+    )
+    pts = shapely.points(x, y)
+    out = placed.assign(
+        s=shapely.line_locate_point(axis, pts),
+        d=shapely.distance(axis, pts),
+        heading=placed.key.map({r.key: heading(r, axis) for r in rts}),
+    )
+    return out[(out.d <= near_m) & out.s.between(0, axis.length)]

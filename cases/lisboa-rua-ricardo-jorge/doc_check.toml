@@ -1,0 +1,313 @@
+# What the decision paper (pt) and the economic appraisal (en) say, pinned to the model outputs they quote.
+# `mobilidados check-doc cases/lisboa-rua-ricardo-jorge <exported.md> --lang pt|en [--other <other language>.md]`
+# fails when a pinned statement prints a number the model no longer gives, or when it cannot be found any more.
+# Each value is compared at one scale: the unit printed next to it (%, k, mil, €) gives it, else `scale` (0.001 for a
+# table in thousands of euros; one for every value, or a list), else the value as it is.
+# A pattern's groups capture printed numbers; `value` gives one expression per group: arithmetic on cells
+# {table.csv:column[key=value,...]}. Thousands of euros and percentages are matched at their scale.
+
+ignore_values = [46.30, 19.40, 5.34, 365, 1365, 1284, 145, 2016, 11307, 780]  # 780: mapped places within 150 m, from the cartography (a note, not a table)
+ignore_patterns = ["art\\.", "n\\.º", "n\\.os", "Lei n", "Portaria", "Decreto", "\\b(19|20)\\d\\d\\b", "paragens? \\d", "stops? \\d",
+  "\\b744\\b", "46B", "secção \\d", "section \\d", "chapter \\d", "anexo", "Figura \\d", "Figure \\d", "quadro \\d", "table \\d",
+  "B\\.2\\.2", "7\\.1\\.2", "p\\. 152", "\\b(113\\d\\d|7410)\\b"]
+
+# ---------------------------------------------------------------- headline accounts (summary and section 4 / chapter 5)
+
+# ---------------------------------------------------------------- the delay (v3.0)
+
+[[claims]]
+id = "delay_headline"
+value = ["({delay_summary.csv:ratio[scope=all]} - 1)", "{delay_summary.csv:excess_s[scope=all]}", "{delay_summary.csv:excess_ci90_low_s[scope=all]}", "{delay_summary.csv:excess_ci90_high_s[scope=all]}"]
+en = 'buses take (\d+%) longer than the controls predict \((\d+\.\d) s per passage; 90% interval (\d+\.\d) to (\d+\.\d)\)'
+pt = 'demoram nesta rua mais (\d+%) do que as ruas vizinhas explicariam: (\d+,\d) s por passagem \(intervalo de 90%: (\d+,\d) a (\d+,\d) s\)'
+
+[[claims]]
+id = "delay_ratio_interval"
+value = ["({delay_summary.csv:ratio_ci90_low[scope=all]} - 1)", "({delay_summary.csv:ratio_ci90_high[scope=all]} - 1)"]
+en = '90% interval (\d+%) to (\d+%)\)'
+pt = 'intervalo de 90%: (\d+%) a (\d+%)\)'
+
+[[claims]]
+id = "delay_direction"
+value = ["{delay_summary.csv:excess_s[scope=descending]}", "{delay_summary.csv:excess_ci90_low_s[scope=descending]}", "{delay_summary.csv:excess_ci90_high_s[scope=descending]}",
+         "{delay_summary.csv:excess_s[scope=ascending]}", "{delay_summary.csv:excess_ci90_low_s[scope=ascending]}", "{delay_summary.csv:excess_ci90_high_s[scope=ascending]}"]
+en = 'heading south-west: (\d+\.\d) s per passage \((\d+\.\d) to (\d+\.\d)\), against ([−\d.]+) s \(([−\d.]+) to ([−\d.]+)\)'
+pt = 'para sudoeste: (\d+,\d) s \(intervalo de 90%: (\d+,\d) a (\d+,\d) s\), contra ([−\d,]+) s para nordeste \(([−\d,]+) a ([−\d,]+) s\)'
+
+[[claims]]
+id = "delay_by_line"
+value = ["{delay_summary.csv:excess_s[scope=46B 0]}", "{delay_summary.csv:excess_s[scope=744 1]}"]
+en = '46B (\d+\.\d) s, 744 south-west-bound (\d+\.\d) s'
+pt = 'A 46B, que só passa para sudoeste, perde (\d+,\d) s; a 744 para sudoeste, (\d+,\d) s'
+
+[[claims]]
+id = "delay_hour"
+value = ["{delay_by_hour.csv:stretch_s[hour=17]}", "{delay_by_hour.csv:controls_s_same_length[hour=17]}", "{delay_sensitivity.csv:excess_s[variant=peak hour 18h only]}"]
+en = 'the stretch takes (\d+\.\d) s against (\d+\.\d) s on the controls at the same length; at 18:00–19:00 the excess is (\d+\.\d) s'
+pt = 'o troço leva (\d+,\d) s, contra (\d+,\d) s nos controlos à mesma escala; entre as 18h e as 19h o excesso é de (\d+,\d) s'
+
+[[claims]]
+id = "meeting_junction_b1"
+note = "the only part where buses meet oncoming buses more often than the same hour's chance"
+value = ["{delay_copresence.csv:share[part=76.25–95.25 m,period=peak]}", "{delay_copresence.csv:chance[part=76.25–95.25 m,period=peak]}", "{delay_copresence.csv:p_value_by_day[part=76.25–95.25 m,period=peak]}"]
+en = 'the junction before B1 \((\d+%) of positions against (\d+%), p = (0\.\d+)\)'
+
+[[claims]]
+id = "meeting_junction_b1_pt"
+value = ["{delay_copresence.csv:share[part=76.25–95.25 m,period=peak]}", "{delay_copresence.csv:chance[part=76.25–95.25 m,period=peak]}"]
+pt = 'esperam para entrar em B1 \((\d+%) do tempo, contra (\d+%)\)'
+
+[[claims]]
+id = "chance_period_vs_hour"
+value = ["{delay_copresence.csv:chance_period[part=76.25–95.25 m,period=peak]}", "{delay_copresence.csv:chance[part=76.25–95.25 m,period=peak]}"]
+en = 'the period-wide chance is (\d+%), the same-hour chance (\d+%)'
+pt = 'o acaso das duas horas é de (\d+%), o da mesma hora (\d+%)'
+
+[[claims]]
+id = "positions_used"
+value = ["{delay_data.csv:value[item=working_days]}", "{delay_data.csv:value[item=covered_hours_peak]}", "{delay_data.csv:value[item=covered_hours_off_peak]}", "{delay_data.csv:value[item=positions_used]}"]
+en = '(\d+) working days, of which (\d+) evening-peak hours and (\d+) off-peak hours[^;]*; ([\d,]+) positions are used'
+
+# ---------------------------------------------------------------- what each option removes
+
+[[claims]]
+id = "shares_table"
+value = ["{appraisal_measured.csv:central[input=attribution_A]}", "{appraisal_measured.csv:low[input=attribution_A]}", "{appraisal_measured.csv:high[input=attribution_A]}",
+         "{appraisal_measured.csv:central[input=attribution_A]} + 0.5 * ({appraisal_measured.csv:high[input=attribution_A]} - {appraisal_measured.csv:central[input=attribution_A]})",
+         "{appraisal_measured.csv:central[input=attribution_D]}", "{appraisal_measured.csv:low[input=attribution_D]}", "{appraisal_measured.csv:high[input=attribution_D]}",
+         "{appraisal_measured.csv:central[input=attribution_D]} + 0.5 * ({appraisal_measured.csv:high[input=attribution_D]} - {appraisal_measured.csv:central[input=attribution_D]})",
+         "{appraisal_measured.csv:central[input=attribution_C]}", "{appraisal_measured.csv:low[input=attribution_C]}", "{appraisal_measured.csv:high[input=attribution_C]}",
+         "{appraisal_measured.csv:central[input=attribution_C]} + 0.5 * ({appraisal_measured.csv:high[input=attribution_C]} - {appraisal_measured.csv:central[input=attribution_C]})"]
+en = '^\| B1 only \(stage 1\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| B1 and B2 \(stage 2\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| B2 only \(v2 proposal\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|'
+pt = '^\| \*\*Só B1 \(1\.ª fase\)\*\* \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| \*\*B1 e B2 \(2\.ª fase\)\*\* \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| Só B2 \(proposta da v2\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|'
+
+[[claims]]
+id = "passing_place"
+value = ["{appraisal_alternatives.csv:breakeven_seconds_per_peak_passage[alternative=R]}", "{appraisal_alternatives.csv:removable_peak_s[alternative=R]}"]
+en = 'would need (\d+\.\d) s per peak passage to pay for itself, against at most (\d+\.\d) s'
+pt = 'precisaria de poupar (\d+,\d) s por passagem na ponta para compensar, e o atraso medido nesse troço é de (\d+,\d) s'
+
+# ---------------------------------------------------------------- accounts
+
+[[claims]]
+id = "amcb_npv_en"
+scale = 0.001
+value = ["{appraisal_results.csv:npv[layer=extended,option=A]}", "{appraisal_results.csv:npv[layer=extended,option=D]}", "{appraisal_results.csv:npv[layer=extended,option=C]}", "{appraisal_results.csv:npv[layer=extended,option=B]}"]
+en = '^\| \*\*NPV\*\* \| \*\*([−\d.]+)\*\* \| \*\*([−\d.]+)\*\* \| \*\*([−\d.]+)\*\* \| \*\*([−\d.]+)\*\* \|'
+pt = '^\| \*\*VAL\*\* \| \*\*([−\d,]+)\*\* \| \*\*([−\d,]+)\*\* \| \*\*([−\d,]+)\*\* \| \*\*([−\d,]+)\*\* \|'
+
+[[claims]]
+id = "amcb_core_npv"
+scale = 0.001
+value = ["{appraisal_results.csv:npv[layer=core,option=A]}", "{appraisal_results.csv:npv[layer=core,option=D]}", "{appraisal_results.csv:npv[layer=core,option=C]}", "{appraisal_results.csv:npv[layer=core,option=B]}"]
+en = '^\| \*\*NPV, established impacts only\*\* \| \*\*([−\d.]+)\*\* \| \*\*([−\d.]+)\*\* \| \*\*([−\d.]+)\*\* \| \*\*([−\d.]+)\*\* \|'
+pt = '^\| \*\*VAL só com os efeitos medidos\*\* \| \*\*([−\d,]+)\*\* \| \*\*([−\d,]+)\*\* \| \*\*([−\d,]+)\*\* \| \*\*([−\d,]+)\*\* \|'
+
+[[claims]]
+id = "amcb_bcr"
+value = ["{appraisal_results.csv:bcr[layer=extended,option=A]}", "{appraisal_results.csv:bcr[layer=extended,option=D]}", "{appraisal_results.csv:bcr[layer=extended,option=C]}", "{appraisal_results.csv:bcr[layer=extended,option=B]}"]
+en = '^\| BCR \(all benefits ÷ all costs, EAV\) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \| ([\d.]+) \|'
+pt = '^\| Rácio benefício/custo \| ([\d,]+) \| ([\d,]+) \| ([\d,]+) \| ([\d,]+) \|'
+
+[[claims]]
+id = "amcb_benefits"
+scale = 0.001
+value = ["{appraisal_results.csv:pv_benefit[layer=extended,option=A]}", "{appraisal_results.csv:pv_benefit[layer=extended,option=D]}", "{appraisal_results.csv:pv_benefit[layer=extended,option=C]}", "{appraisal_results.csv:pv_benefit[layer=extended,option=B]}"]
+en = '^\| \*\*Benefits to users, operator and others\*\* \| \*\*([\d.]+)\*\* \| \*\*([\d.]+)\*\* \| \*\*([\d.]+)\*\* \| \*\*([\d.]+)\*\* \|'
+pt = '^\| Benefícios: passageiros, Carris, condutores, sociedade \| ([\d,]+) \| ([\d,]+) \| ([\d,]+) \| ([\d,]+) \|'
+
+[[claims]]
+id = "headline_npv"
+value = ["{appraisal_results.csv:npv[layer=extended,option=A]}", "{appraisal_results.csv:bcr[layer=extended,option=A]}", "{appraisal_results.csv:npv[layer=extended,option=D]}", "{appraisal_montecarlo.csv:probability_best[layer=extended,option=D]}"]
+en = 'clearing B1 \(about 6 places\) returns (\+€[\d,]+) \(benefit-cost ratio (\d\.\d\d)\) and clearing B1 and B2 \(about 16\) (\+€[\d,]+), the best option in (\d+%)'
+pt = 'libertar B1 vale (\+[\d ]+ €) \(rácio benefício/custo (\d,\d\d)\) e libertar B1 e B2 vale (\+[\d ]+ €), a melhor escolha em (\d+%)'
+
+[[claims]]
+id = "headline_core"
+value = "{appraisal_results.csv:npv[layer=core,option=A]}"
+en = 'B1 alone comes closest \((−€[\d,]+)\)'
+pt = 'a que menos perde é libertar B1 \((−[\d ]+ €)'
+
+[[claims]]
+id = "v2_proposal_now"
+value = "{appraisal_results.csv:npv[layer=extended,option=C]}"
+en = 'B2 alone falls to (\+€[\d,]+)'
+pt = 'Libertar só B2, a proposta da versão 2\.0, vale (\+[\d ]+ €)'
+
+[[claims]]
+id = "discount_rates"
+value = ["{appraisal_results.csv:npv_at_3pct[layer=extended,option=A]}", "{appraisal_results.csv:npv_at_7pct[layer=extended,option=A]}"]
+en = 'At 3% and 7%, B1 alone returns (€[\d,]+) and (€[\d,]+)'
+
+# ---------------------------------------------------------------- what it hinges on
+
+[[claims]]
+id = "bridge_steps"
+value = ["{appraisal_bridge.csv:change[option=A,step=downstream_boarders]}", "{appraisal_bridge.csv:change[option=A,step=offpeak_s]}",
+         "{appraisal_bridge.csv:change[option=A,step=room_nearby]} + {appraisal_bridge.csv:change[option=A,step=carpark_walk]} + {appraisal_bridge.csv:change[option=A,step=spare_capacity]}"]
+en = 'bunched, at every later stop: (\+€[\d,]+)\), the delay at other hours \((\+€[\d,]+)\) and the parking assumptions \(together (\+€[\d,]+)\)'
+
+[[claims]]
+id = "thresholds"
+value = ["{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=A,condition=central]}", "{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=D,condition=central]}",
+         "{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=A,condition=no_room_nearby]}", "{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=D,condition=no_room_nearby]}",
+         "{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=A,condition=car_parks_full]}", "{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=D,condition=car_parks_full]}",
+         "{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=A,condition=no_room_and_car_parks_full]}", "{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=D,condition=no_room_and_car_parks_full]}"]
+en = '^\| Central[^|]*\| (\d\.\d) s \| (\d\.\d) s \|\n^\| No displaced[^|]*\| (\d\.\d) s \| (\d\.\d) s \|\n^\| Car parks full[^|]*\| (\d\.\d) s \| (\d\.\d) s \|\n^\| \*\*Both\*\* \| \*\*(\d\.\d) s\*\* \| \*\*(\d\.\d) s\*\* \|'
+pt = '^\| Valores centrais[^|]*\| (\d,\d) s \| (\d,\d) s \|\n^\| Ninguém[^|]*\| (\d,\d) s \| (\d,\d) s \|\n^\| Os parques[^|]*\| (\d,\d) s \| (\d,\d) s \|\n^\| \*\*As duas coisas ao mesmo tempo\*\* \| \*\*(\d,\d) s\*\* \| \*\*(\d,\d) s\*\* \|'
+
+[[claims]]
+id = "criterion_stage1"
+value = ["{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=A,condition=central]}", "{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=A,condition=no_room_and_car_parks_full]}"]
+en = 'keep it if the average saving per passage over all hours is at least (\d\.\d) s, or (\d\.\d) s if'
+pt = '(?:pouparem, em média, pelo menos|\| Pelo menos) (\d,\d) s[^;]*; ou (\d,\d) s, se a contagem'
+
+[[claims]]
+id = "criterion_stage2"
+value = ["{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=D,condition=central]}", "{appraisal_offpeak_thresholds.csv:saved_s_per_passage[option=D,condition=no_room_and_car_parks_full]}"]
+en = 'keep both if the saving with both is at least (\d\.\d) s per passage, or (\d\.\d) s'
+pt = '(?:juntas, pouparem pelo menos|com as duas \| Idem \| Pelo menos) (\d,\d) s[ ;(]*(?:ou )?(\d,\d) s'
+
+[[claims]]
+id = "both_unfavourable"
+value = ["{appraisal_offpeak_thresholds.csv:npv_at_central[option=A,condition=no_room_and_car_parks_full]}", "{appraisal_offpeak_thresholds.csv:npv_at_central[option=D,condition=no_room_and_car_parks_full]}"]
+en = 'With both pessimistic, B1 alone still returns (\+€[\d,]+); B1 and B2 ([+−]€[\d,]+)'
+
+[[claims]]
+id = "switching_en"
+value = ["{appraisal_switching.csv:switching_value[layer=extended,option=A,input=excess_s]}", "{appraisal_switching.csv:switching_value[layer=extended,option=D,input=excess_s]}",
+         "{appraisal_switching.csv:switching_value[layer=extended,option=A,input=car_value]}", "{appraisal_switching.csv:switching_value[layer=extended,option=D,input=car_value]}"]
+en = '^\| Measured peak excess[^|]*\| (\d+\.\d) s \| (\d+\.\d) s \|\n^\| Share of the excess[^\n]*\n^\| Price of parking elsewhere[^|]*\| (€[\d,]+) \| (€[\d,]+) \|'
+
+[[claims]]
+id = "share_switch"
+value = ["{appraisal_switching.csv:switching_value[layer=extended,option=A,input=attribution_A]} + 0.5 * ({appraisal_measured.csv:high[input=attribution_A]} - {appraisal_measured.csv:central[input=attribution_A]})",
+         "{appraisal_switching.csv:switching_value[layer=extended,option=D,input=attribution_D]} + 0.5 * ({appraisal_measured.csv:high[input=attribution_D]} - {appraisal_measured.csv:central[input=attribution_D]})"]
+en = '^\| Share of the excess the option removes[^|]*\| (\d+%) \| (\d+%) \|'
+
+[[claims]]
+id = "tornado_ends"
+value = ["{appraisal_tornado.csv:npv_at_low[option=A,input=excess_s]}", "{appraisal_tornado.csv:npv_at_low[option=A,input=attribution_A]}", "{appraisal_tornado.csv:npv_at_high[option=D,input=car_value]}"]
+en = 'at the low end of the measured excess it is (−€[\d,]+), and at the low end of the share it removes (−€[\d,]+)\. B1 and B2 is more exposed: a garage rent for the displaced drivers \(€2,100 a year\) turns it to (−€[\d,]+)'
+
+[[claims]]
+id = "tornado_ends_pt"
+value = ["{appraisal_tornado.csv:npv_at_low[option=A,input=excess_s]}", "{appraisal_switching.csv:switching_value[layer=extended,option=A,input=car_value]}", "{appraisal_tornado.csv:npv_at_high[option=D,input=car_value]}"]
+pt = 'deixa o VAL em (−[\d ]+ €); o preço de estacionar noutro sítio teria de passar de cerca de ([\d ]+ €)[\s\S]*?levaria o VAL a (−[\d ]+ €)'
+
+# ---------------------------------------------------------------- uncertainty
+
+[[claims]]
+id = "montecarlo_a_d"
+scale = 0.001
+value = ["{appraisal_montecarlo.csv:p10[layer=extended,option=A]}", "{appraisal_montecarlo.csv:p50[layer=extended,option=A]}", "{appraisal_montecarlo.csv:p90[layer=extended,option=A]}",
+         "{appraisal_montecarlo.csv:p10[layer=extended,option=D]}", "{appraisal_montecarlo.csv:p50[layer=extended,option=D]}", "{appraisal_montecarlo.csv:p90[layer=extended,option=D]}"]
+en = '^\| B1 only, all impacts \| [−\d.]+ \| ([−\d.]+) \| ([−\d.]+) \| ([−\d.]+) \|[^\n]*\n^\| B1 and B2, established[^\n]*\n^\| B1 and B2, all impacts \| [−\d.]+ \| ([−\d.]+) \| ([−\d.]+) \| ([−\d.]+) \|'
+
+[[claims]]
+id = "montecarlo_pt"
+value = ["{appraisal_montecarlo.csv:p10[layer=extended,option=A]}", "{appraisal_montecarlo.csv:p50[layer=extended,option=A]}", "{appraisal_montecarlo.csv:p90[layer=extended,option=A]}",
+         "{appraisal_montecarlo.csv:probability_positive[layer=extended,option=A]}", "{appraisal_montecarlo.csv:probability_best[layer=extended,option=A]}"]
+pt = '^\| Só B1, análise alargada \| ([−\d,]+) mil € \| ([−\d,]+) mil € \| ([−\d,]+) mil € \| (\d+%) \| (\d+%) \|'
+
+[[claims]]
+id = "probabilities_text"
+value = ["{appraisal_montecarlo.csv:probability_positive[layer=extended,option=A]}", "{appraisal_montecarlo.csv:probability_positive[layer=extended,option=D]}",
+         "{appraisal_montecarlo.csv:probability_best[layer=extended,option=D]}", "{appraisal_montecarlo.csv:probability_best[layer=extended,option=A]}"]
+en = 'B1 alone has a positive NPV in (\d+%) of draws and B1 and B2 in (\d+%); B1 and B2 is the best choice in (\d+%), B1 alone in (\d+%)'
+
+[[claims]]
+id = "core_max_probability"
+note = "the highest chance of a positive NPV on established impacts, across the options (B1 alone)"
+value = "{appraisal_montecarlo.csv:probability_positive[layer=core,option=A]}"
+en = 'no option has more than an? (\d+%) chance'
+
+[[claims]]
+id = "value_of_information"
+value = ["{appraisal_voi.csv:evppi[input=(all)]}", "{appraisal_voi.csv:evppi[input=excess_s]}", "{appraisal_voi.csv:evppi[input=offpeak_s]}"]
+en = 'worth about (€[\d,]+) in present value\. Most of it comes from the measured peak excess \((€[\d,]+)\) and the off-peak delay \((€[\d,]+)\)'
+
+[[claims]]
+id = "scenario_bounds"
+value = ["{appraisal_scenarios.csv:npv[option=A,scenario=cautious,years=10]}", "{appraisal_scenarios.csv:npv[option=A,scenario=favourable,years=10]}"]
+en = 'the established inputs central, span ([−+]€[\d,]+) to ([−+]€[\d,]+) for B1 alone'
+
+[[claims]]
+id = "failed_stage"
+value = ["{appraisal_results.csv:works[layer=core,option=A]} + 0.5 * ({appraisal_results.csv:parking_year[layer=core,option=A]} - {appraisal_results.csv:benefit_year[layer=core,option=A]})",
+         "{appraisal_results.csv:works[layer=core,option=A]}", "0.5 * ({appraisal_results.csv:parking_year[layer=core,option=A]} - {appraisal_results.csv:benefit_year[layer=core,option=A]})"]
+en = 'A first stage that fails costs about (€[\d,]+) \((€[\d,]+) of works and (€[\d,]+) of net loss'
+pt = 'a 1\.ª fase perde cerca de ([\d ]+ €) \(([\d ]+ €) de obra e ([\d ]+ €) de perda'
+
+[[claims]]
+id = "value_of_information_pt"
+value = "{appraisal_voi.csv:evppi[input=(all)]}"
+pt = '(?:informação que dá \(cerca de|valeria, no máximo, cerca de) ([\d ]+ €)'
+
+# ---------------------------------------------------------------- reroutes, distribution, safety
+
+[[claims]]
+id = "reroute_46b"
+value = ["{appraisal_reroutes.csv:npv_before_stop_access[reroute=R46B,layer=core]}", "{appraisal_reroutes.csv:npv_before_stop_access[reroute=R46B,layer=extended]}",
+         "{appraisal_reroutes.csv:breakeven_boardings_per_day[reroute=R46B,layer=extended]}"]
+en = '^\| 46B via Av\. do Brasil \|[^|]*\|[^|]*\| (\+€[\d,]+); (\+€[\d,]+) \| (\d+) \|'
+pt = '^\| 46B pela Av\. do Brasil \|[^|]*\|[^|]*\| (\+[\d ]+ €); (\+[\d ]+ €) \| (\d+) \|'
+
+[[claims]]
+id = "detour_46b"
+value = ["-{appraisal_detours.csv:detour_m[key=46B 0]}", "-{appraisal_detours.csv:detour_max_m[key=46B 0]}"]
+en = 'Av\. do Brasil \(by (\d+) m to (\d+) m, depending on where the comparison starts'
+
+[[claims]]
+id = "distribution_rows"
+value = ["{appraisal_distribution.csv:value[option=A,group=passengers]} + {appraisal_distribution.csv:value[option=A,group=new_passengers]}", "{appraisal_distribution.csv:value[option=D,group=passengers]} + {appraisal_distribution.csv:value[option=D,group=new_passengers]}",
+         "{appraisal_distribution.csv:value[option=A,group=downstream_passengers]}", "{appraisal_distribution.csv:value[option=D,group=downstream_passengers]}"]
+en = '^\| Bus passengers: time and reliability \| (\+€[\d,]+) \| (\+€[\d,]+) \|\n^\| Passengers boarding after the street \| (\+€[\d,]+) \| (\+€[\d,]+) \|'
+pt = '^\| Passageiros de cerca de 530 000 viagens: tempo e fiabilidade \| (\+[\d ]+ €) \| (\+[\d ]+ €) \|\n^\| Quem embarca depois da rua[^|]*\| (\+[\d ]+ €) \| (\+[\d ]+ €) \|'
+
+[[claims]]
+id = "parkers_row"
+value = ["{appraisal_distribution.csv:value[option=A,group=parkers]}", "{appraisal_distribution.csv:value[option=D,group=parkers]}"]
+en = '^\| Those who park on the street: passes and walking \| (−€[\d,]+) \| (−€[\d,]+) \|'
+pt = '^\| Quem estaciona na rua: avenças e tempo a pé \| (−[\d ]+ €) \| (−[\d ]+ €) \|'
+
+[[claims]]
+id = "per_driver"
+value = "{appraisal_results.csv:parking_private_year[layer=extended,option=A]} / ({appraisal_results.csv:places[layer=extended,option=A]} * {appraisal_inputs.csv:central[input=occupancy]} * {appraisal_inputs.csv:central[input=compliance_permanent]})"
+en = 'each bearing about (€\d+) a year'
+pt = 'cerca de (\d+ €) por ano cada'
+
+[[claims]]
+id = "drivers_displaced"
+value = ["{appraisal_results.csv:places[layer=extended,option=A]} * {appraisal_inputs.csv:central[input=occupancy]} * {appraisal_inputs.csv:central[input=compliance_permanent]}",
+         "{appraisal_results.csv:places[layer=extended,option=D]} * {appraisal_inputs.csv:central[input=occupancy]} * {appraisal_inputs.csv:central[input=compliance_permanent]}"]
+en = 'about (\d+) drivers for B1 alone and (\d+) for B1 and B2'
+pt = 'cerca de (\d+) condutores na 1\.ª fase e (\d+) com as duas'
+
+[[claims]]
+id = "crash_years"
+value = "{appraisal_safety.csv:years_per_crash[option=A,layer=extended,crash=slight_injury]}"
+en = 'Avoiding one every (\d+) years is worth what B1 alone returns'
+pt = 'Evitar um a cada (\d+) anos vale tanto como a 1\.ª fase'
+
+[[claims]]
+id = "vfm_statement"
+value = ["{appraisal_results.csv:npv[layer=core,option=A]}", "{appraisal_results.csv:bcr[layer=core,option=A]}", "{appraisal_results.csv:npv[layer=core,option=D]}",
+         "{appraisal_results.csv:npv[layer=extended,option=A]}", "{appraisal_results.csv:bcr[layer=extended,option=A]}", "{appraisal_results.csv:npv[layer=extended,option=D]}", "{appraisal_results.csv:bcr[layer=extended,option=D]}"]
+en = 'B1 alone (−€[\d,]+) \(ratio (\d\.\d\d)\); B1 and B2 (−€[\d,]+)\.[\s\S]*?B1 alone (\+€[\d,]+), EAV ratio (\d\.\d\d), in the DfT.s high band; B1 and B2 (\+€[\d,]+), ratio (\d\.\d\d), medium'
+
+[[claims]]
+id = "offpeak_needed"
+value = "{appraisal_offpeak_thresholds.csv:peak_excess_s[option=A,condition=central]}"
+en = 'B1 alone needs none if the peak excess is at least (\d+\.\d) s'
+
+[[claims]]
+id = "works_stages_pt"
+value = ["{appraisal_results.csv:works[layer=core,option=A]}", "{appraisal_results.csv:works[layer=core,option=D]} - {appraisal_results.csv:works[layer=core,option=A]}"]
+pt = 'Cerca de ([\d ]+ €) em sinalização e pintura na 1\.ª fase, e ([\d ]+ €) na 2\.ª'
+
+[[claims]]
+id = "smaller_buses"
+note = "two 2.35 m buses: bodies plus the two inner mirrors (each bus's mirrors add what the fleet sheet's width with mirrors adds to its body)"
+value = "2 * 2.35 + {width_budget.csv:vehicles_width_m[scenario=carris_man_city_gold,free_width_ref=median,mirrors=True]} - {width_budget.csv:vehicles_width_m[scenario=carris_man_city_gold,free_width_ref=median,mirrors=False]}"
+pt = 'cerca de (\d,\d\d) m com os espelhos interiores'
