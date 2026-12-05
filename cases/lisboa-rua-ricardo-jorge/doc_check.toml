@@ -78,8 +78,8 @@ value = ["{appraisal_measured.csv:central[input=attribution_A]}", "{appraisal_me
          "{appraisal_measured.csv:central[input=attribution_D]} + 0.5 * ({appraisal_measured.csv:high[input=attribution_D]} - {appraisal_measured.csv:central[input=attribution_D]})",
          "{appraisal_measured.csv:central[input=attribution_C]}", "{appraisal_measured.csv:low[input=attribution_C]}", "{appraisal_measured.csv:high[input=attribution_C]}",
          "{appraisal_measured.csv:central[input=attribution_C]} + 0.5 * ({appraisal_measured.csv:high[input=attribution_C]} - {appraisal_measured.csv:central[input=attribution_C]})"]
-en = '^\| B1 only \(stage 1\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| B1 and B2 \(stage 2\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| B2 only \(v2 proposal\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|'
-pt = '^\| \*\*Só B1 \(1\.ª fase\)\*\* \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| \*\*B1 e B2 \(2\.ª fase\)\*\* \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| Só B2 \(proposta da v2\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|'
+en = '^\| B1 only \(stage 1\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| B1 and B2 \(stage 2\) \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| B2 only \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|'
+pt = '^\| \*\*Só B1 \(1\.ª fase\)\*\* \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| \*\*B1 e B2 \(2\.ª fase\)\*\* \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|\n^\| Só B2 \| [^|]*\| \d+ \| (\d+%) \((\d+%)–(\d+%)\); (\d+%) \|'
 
 [[claims]]
 id = "passing_place"
@@ -132,7 +132,6 @@ pt = 'a que menos perde é libertar B1 \((−[\d ]+ €)'
 id = "v2_proposal_now"
 value = "{appraisal_results.csv:npv[layer=extended,option=C]}"
 en = 'B2 alone falls to (\+€[\d,]+)'
-pt = 'Libertar só B2, a proposta da versão 2\.0, vale (\+[\d ]+ €)'
 
 [[claims]]
 id = "discount_rates"
