@@ -1,12 +1,12 @@
 version = 1
 
 [[annotations]]
-path = ["src/**", "tests/**", "pyproject.toml", "uv.lock", "Makefile", ".github/**", ".gitignore", ".pre-commit-config.yaml", ".markdownlint-cli2.yaml", "cities/**", "cases/*/case.toml", "cases/*/doc_check.toml", "REUSE.toml"]
+path = ["src/**", "tests/**", "pyproject.toml", "uv.lock", "Makefile", ".github/**", ".gitignore", ".pre-commit-config.yaml", ".markdownlint-cli2.yaml", "cities/**", "cases/*/case.toml", "cases/*/doc_check.toml", "cases/*/city_scan/*.py", "REUSE.toml"]
 SPDX-FileCopyrightText = "2026 mobilidados contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
-path = ["README.md", "README.en.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "CITATION.cff", "docs/**", "cases/*/README.md"]
+path = ["README.md", "README.en.md", "CONTRIBUTING.md", "SECURITY.md", "CHANGELOG.md", "CITATION.cff", "docs/**", "cases/*/README.md", "cases/*/city_scan/README.md"]
 SPDX-FileCopyrightText = "2026 mobilidados contributors"
 SPDX-License-Identifier = "CC-BY-4.0"
 
@@ -18,6 +18,6 @@ SPDX-License-Identifier = "CC-BY-4.0"
 # Results are derived from third-party open data (see each case's sources.lock.json for the licences and
 # attributions of the inputs, e.g. "© Câmara Municipal de Lisboa", CC-BY).
 [[annotations]]
-path = ["cases/*/results/**", "cases/*/sources.lock.json"]
+path = ["cases/*/results/**", "cases/*/sources.lock.json", "cases/*/city_scan/*.csv"]
 SPDX-FileCopyrightText = "2026 mobilidados contributors; input data © their publishers (see sources.lock.json)"
 SPDX-License-Identifier = "CC-BY-4.0"
