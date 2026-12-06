@@ -19,6 +19,25 @@ colunas de `area_streets.csv`. A coluna `traffic` (sentido de trânsito) fica va
 
 A Rua Ricardo Jorge dá os mesmos valores que na medição da zona (mediana 5,06 m, percentil 10 de 4,89 m).
 
+## Caso a caso
+
+As 14 ruas abaixo de 5,80 m foram verificadas uma a uma (`verify.py` → `verify.json`):
+
+* **Dois sentidos.** Em todas, pelo menos uma carreira passa nos dois sentidos pela mesma linha do horário
+  (`routes`: para cada carreira, o número de pontos medidos em cada sentido e o afastamento mediano ao eixo, em
+  metros). Os dois sentidos não vêm de ruas paralelas.
+* **Estacionamento de cada lado** (`parking_left_pct`, `parking_right_pct`, `parking_one_side_pct`). Só a Rua
+  Ricardo Jorge tem estacionamento dos dois lados. Em seis das outras há estacionamento de um lado só, em parte do
+  percurso: Rua Aliança Operária (23%), Rua das Amoreiras (22%), Rua da Graça (20%), Calçada do Grilo (16%),
+  Praça das Flores (5%) e Rua Nova da Piedade (2%). Nas restantes sete não há.
+
+`panels.py` desenha 80 m de cada rua à mesma escala (figura 5 do estudo técnico), a meio do troço contínuo
+mais longo abaixo de 5,80 m, com os passeios e os edifícios da mesma cartografia (camada 53, pedidos à CML para
+cada janela). `panels.json` tem, para cada rua, a largura livre medida a meio desse troço e o comprimento do
+troço. Na Rua Ricardo Jorge, essa largura é de 4,90 m, a mesma da medição detalhada do caso.
+
+Os dois scripts leem `city_stations.csv`, que `scan.py` produz e que não está no repositório (14 MB).
+
 ## Cautelas
 
 * Cartografia de 2016–2020 e horário de 27 de outubro de 2026.

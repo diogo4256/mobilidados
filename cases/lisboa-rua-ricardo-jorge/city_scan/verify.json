@@ -1,0 +1,522 @@
+[
+ {
+  "street": "Arco Grande de Cima",
+  "stations": 35,
+  "routes": {
+   "10B": {
+    "1": [
+     35,
+     1.0
+    ]
+   },
+   "13B": {
+    "1": [
+     35,
+     1.0
+    ]
+   },
+   "734": {
+    "1": [
+     35,
+     1.0
+    ],
+    "-1": [
+     35,
+     1.0
+    ]
+   },
+   "797": {
+    "1": [
+     35,
+     1.0
+    ],
+    "-1": [
+     35,
+     1.0
+    ]
+   }
+  },
+  "parking_left_pct": 0,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 0
+ },
+ {
+  "street": "Praça das Flores",
+  "stations": 22,
+  "routes": {
+   "19B": {
+    "-1": [
+     22,
+     0.2
+    ]
+   },
+   "22B": {
+    "1": [
+     22,
+     0.2
+    ]
+   },
+   "773": {
+    "1": [
+     22,
+     0.2
+    ],
+    "-1": [
+     22,
+     0.2
+    ]
+   }
+  },
+  "parking_left_pct": 0,
+  "parking_right_pct": 5,
+  "parking_one_side_pct": 5
+ },
+ {
+  "street": "Rua Ricardo Jorge",
+  "stations": 68,
+  "routes": {
+   "46B": {
+    "-1": [
+     68,
+     0.2
+    ]
+   },
+   "744": {
+    "1": [
+     68,
+     0.2
+    ],
+    "-1": [
+     68,
+     0.2
+    ]
+   }
+  },
+  "parking_left_pct": 59,
+  "parking_right_pct": 65,
+  "parking_one_side_pct": 9
+ },
+ {
+  "street": "Calçada do Grilo",
+  "stations": 81,
+  "routes": {
+   "34B": {
+    "-1": [
+     81,
+     -1.0
+    ]
+   },
+   "742": {
+    "1": [
+     81,
+     -1.0
+    ],
+    "-1": [
+     81,
+     -1.0
+    ]
+   },
+   "759": {
+    "-1": [
+     81,
+     -1.0
+    ],
+    "1": [
+     81,
+     -1.0
+    ]
+   }
+  },
+  "parking_left_pct": 0,
+  "parking_right_pct": 16,
+  "parking_one_side_pct": 16
+ },
+ {
+  "street": "Calçada de Dom Gastão",
+  "stations": 56,
+  "routes": {
+   "210": {
+    "-1": [
+     56,
+     1.1
+    ],
+    "1": [
+     56,
+     1.1
+    ]
+   },
+   "34B": {
+    "1": [
+     17,
+     1.1
+    ],
+    "-1": [
+     38,
+     1.0
+    ]
+   },
+   "718": {
+    "1": [
+     56,
+     1.1
+    ],
+    "-1": [
+     56,
+     1.1
+    ]
+   },
+   "728": {
+    "-1": [
+     56,
+     1.1
+    ],
+    "1": [
+     56,
+     1.1
+    ]
+   },
+   "742": {
+    "1": [
+     55,
+     1.1
+    ],
+    "-1": [
+     55,
+     1.1
+    ]
+   },
+   "759": {
+    "-1": [
+     55,
+     1.1
+    ],
+    "1": [
+     55,
+     1.1
+    ]
+   }
+  },
+  "parking_left_pct": 0,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 0
+ },
+ {
+  "street": "Rua Nova da Piedade",
+  "stations": 56,
+  "routes": {
+   "19B": {
+    "-1": [
+     56,
+     1.4
+    ]
+   },
+   "22B": {
+    "1": [
+     56,
+     1.4
+    ]
+   },
+   "773": {
+    "1": [
+     56,
+     1.4
+    ],
+    "-1": [
+     56,
+     1.4
+    ]
+   }
+  },
+  "parking_left_pct": 2,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 2
+ },
+ {
+  "street": "Rua Aliança Operária",
+  "stations": 185,
+  "routes": {
+   "203": {
+    "1": [
+     185,
+     -0.9
+    ],
+    "-1": [
+     185,
+     -0.9
+    ]
+   },
+   "73B": {
+    "-1": [
+     108,
+     -1.0
+    ]
+   },
+   "742": {
+    "-1": [
+     185,
+     -0.9
+    ],
+    "1": [
+     185,
+     -0.9
+    ]
+   },
+   "760": {
+    "-1": [
+     555,
+     -0.9
+    ],
+    "1": [
+     555,
+     -0.9
+    ]
+   },
+   "76B": {
+    "1": [
+     76,
+     -0.5
+    ]
+   }
+  },
+  "parking_left_pct": 23,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 23
+ },
+ {
+  "street": "Rua Garcia de Orta",
+  "stations": 84,
+  "routes": {
+   "67B": {
+    "1": [
+     84,
+     -0.3
+    ]
+   },
+   "713": {
+    "1": [
+     84,
+     -0.3
+    ],
+    "-1": [
+     84,
+     -0.3
+    ]
+   },
+   "774": {
+    "-1": [
+     84,
+     -0.3
+    ],
+    "1": [
+     84,
+     -0.3
+    ]
+   }
+  },
+  "parking_left_pct": 0,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 0
+ },
+ {
+  "street": "Rua das Amoreiras",
+  "stations": 192,
+  "routes": {
+   "202": {
+    "1": [
+     59,
+     1.1
+    ],
+    "-1": [
+     52,
+     1.5
+    ]
+   },
+   "65B": {
+    "-1": [
+     24,
+     1.5
+    ],
+    "1": [
+     14,
+     1.2
+    ]
+   },
+   "713": {
+    "1": [
+     183,
+     -0.8
+    ],
+    "-1": [
+     166,
+     -0.8
+    ]
+   },
+   "758": {
+    "1": [
+     45,
+     1.1
+    ],
+    "-1": [
+     28,
+     1.5
+    ]
+   },
+   "774": {
+    "1": [
+     366,
+     -0.8
+    ],
+    "-1": [
+     332,
+     -0.8
+    ]
+   }
+  },
+  "parking_left_pct": 22,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 22
+ },
+ {
+  "street": "Calçada da Pampulha",
+  "stations": 32,
+  "routes": {
+   "713": {
+    "-1": [
+     32,
+     -1.2
+    ],
+    "1": [
+     32,
+     -1.2
+    ]
+   },
+   "714": {
+    "-1": [
+     64,
+     -1.2
+    ],
+    "1": [
+     32,
+     -1.2
+    ]
+   },
+   "727": {
+    "-1": [
+     96,
+     -1.2
+    ],
+    "1": [
+     64,
+     -1.2
+    ]
+   }
+  },
+  "parking_left_pct": 0,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 0
+ },
+ {
+  "street": "Rua de Augusto Rosa",
+  "stations": 58,
+  "routes": {
+   "10B": {
+    "1": [
+     58,
+     -0.7
+    ]
+   },
+   "737": {
+    "1": [
+     58,
+     -0.7
+    ],
+    "-1": [
+     58,
+     -0.7
+    ]
+   }
+  },
+  "parking_left_pct": 0,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 0
+ },
+ {
+  "street": "Rua Capitão Afonso Pala",
+  "stations": 112,
+  "routes": {
+   "67B": {
+    "-1": [
+     79,
+     -2.2
+    ]
+   },
+   "773": {
+    "1": [
+     112,
+     -1.4
+    ],
+    "-1": [
+     110,
+     -1.5
+    ]
+   }
+  },
+  "parking_left_pct": 0,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 0
+ },
+ {
+  "street": "Rua da Graça",
+  "stations": 112,
+  "routes": {
+   "734": {
+    "1": [
+     112,
+     -1.5
+    ],
+    "-1": [
+     112,
+     -1.5
+    ]
+   },
+   "797": {
+    "1": [
+     111,
+     -1.5
+    ],
+    "-1": [
+     58,
+     -0.9
+    ]
+   }
+  },
+  "parking_left_pct": 19,
+  "parking_right_pct": 1,
+  "parking_one_side_pct": 20
+ },
+ {
+  "street": "Largo de Santo António da Sé",
+  "stations": 16,
+  "routes": {
+   "10B": {
+    "-1": [
+     16,
+     0.5
+    ]
+   },
+   "737": {
+    "-1": [
+     16,
+     0.5
+    ],
+    "1": [
+     16,
+     0.5
+    ]
+   }
+  },
+  "parking_left_pct": 0,
+  "parking_right_pct": 0,
+  "parking_one_side_pct": 0
+ }
+]

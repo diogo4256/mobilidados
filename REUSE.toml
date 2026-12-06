@@ -18,6 +18,6 @@ SPDX-License-Identifier = "CC-BY-4.0"
 # Results are derived from third-party open data (see each case's sources.lock.json for the licences and
 # attributions of the inputs, e.g. "© Câmara Municipal de Lisboa", CC-BY).
 [[annotations]]
-path = ["cases/*/results/**", "cases/*/sources.lock.json", "cases/*/city_scan/*.csv"]
+path = ["cases/*/results/**", "cases/*/sources.lock.json", "cases/*/city_scan/*.csv", "cases/*/city_scan/*.json"]
 SPDX-FileCopyrightText = "2026 mobilidados contributors; input data © their publishers (see sources.lock.json)"
 SPDX-License-Identifier = "CC-BY-4.0"
