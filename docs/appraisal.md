@@ -62,7 +62,9 @@ be measured yet. The appraisal keeps the two apart:
   enforcement. The delay is measured; the unit values that turn it into money are not: each is documented (D),
   inferred (I) or assumed (P), and the study counts them by grade wherever it describes the core. The core counts
   the price of parking elsewhere in full, as if the car parks nearby were full (their occupancy is not known); the
-  scenarios also give the core with room in them (`core_car_parks_with_room`);
+  scenarios also give the core with room in them (`core_car_parks_with_room`). The core also has no displaced car
+  find a free place nearby; the scenarios give the core with every one finding one (`core_room_nearby`), each then
+  losing only the time to find it and walk (`walk_cost`);
 * **the extended layer** adds the mechanisms the measurement cannot see yet, each with a central value and a range,
   from a published source where there is one and assumed (`P`) where there is not.
 
@@ -191,7 +193,8 @@ Every input has a low, central and high value, a grade (docs/evidence-standard.m
   same encounters in the same sections), or room nearby and room in the car parks (the same parking pressure), are paired by Iman-Conover rank reordering: each keeps its own distribution,
   and their ranks follow a correlated normal pair with correlation `rho`.
 * **Scenarios** (`appraisal_scenarios.csv`): the core; the core with room in the car parks nearby, where the price
-  of parking there is a transfer (`core_car_parks_with_room`, when the case gives `spare_capacity`); the extended
+  of parking there is a transfer (`core_car_parks_with_room`, when the case gives `spare_capacity`); the core with a
+  free place nearby for every displaced car (`core_room_nearby`, when the case gives `room_nearby`); the extended
   layer with every mechanism not yet measured, its companions and income growth at the end of its range least
   favourable to the option (*cautious*), central, and most favourable (*favourable*), the core's values central (all
   the inputs at their ends at once is a corner no plausible world reaches; the simulation and the tornado move the

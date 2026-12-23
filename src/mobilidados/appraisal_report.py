@@ -360,8 +360,9 @@ def build(r: Run) -> str:
     ids = [o.id for o in a.options]
     base_years = a.horizon_years
     cols = [("core", base_years), ("cautious", base_years), ("central", base_years), ("favourable", base_years)]
-    if (scen.scenario == "core_car_parks_with_room").any():
-        cols.insert(1, ("core_car_parks_with_room", base_years))
+    for sc in ("core_room_nearby", "core_car_parks_with_room"):  # each goes in right after the core
+        if (scen.scenario == sc).any():
+            cols.insert(1, (sc, base_years))
     cols += [(sc, h) for h in a.horizons_tested for sc in ("core", "central")]
     cba += ["", f"### {say('h_scenarios')}", "", say("scenarios_intro"), "",
             "| " + say("option") + " | " + " | ".join(say(f"sc_{sc}", years=h) for sc, h in cols) + " |", "| --- |" + " ---: |" * len(cols)]  # fmt: skip
@@ -417,6 +418,18 @@ def build(r: Run) -> str:
     room = scen[(scen.option == core_best) & (scen.scenario == "core_car_parks_with_room")]
     if len(room):
         conclusions.append(say("conclusion_core_parks", best=core_best, npv=money(float(room.npv.iloc[0]), lang)))
+    near = scen[(scen.scenario == "core_room_nearby") & (scen.years == base_years)].set_index("option").npv
+    if len(near):
+        paying = [f"{oid} ({money(float(near[oid]), lang)})" for oid in [o.id for o in a.options] if near[oid] > 0]
+        conclusions.append(
+            say(
+                "conclusion_core_room" if paying else "conclusion_core_room_none",
+                walk=money(a.parameters["walk_cost"].central, lang),
+                paying=", ".join(paying[:-1]) + t("report.and", lang) + paying[-1] if len(paying) > 1 else "".join(paying),
+                best=core_best,
+                npv=money(float(near[core_best]), lang),
+            )
+        )
     svb = sw[(sw.option == core_best) & (sw.layer == "core")].set_index("input").switching_value
     if prob < 0.5:
         p = a.parameters

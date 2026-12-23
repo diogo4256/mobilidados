@@ -504,6 +504,23 @@ def test_the_scenarios_bracket_the_central_value_and_longer_periods_are_shown():
     assert (s["central", 20] > s["central", 10]) == (yearly > 0)
 
 
+def test_the_core_with_room_nearby_charges_each_displaced_car_only_the_walk():
+    # the core has no displaced car find a place nearby, so each pays for one elsewhere; the scenario takes the other
+    # end of that assumption: every one finds a place nearby and loses only the time to find it and walk
+    cfg = config(parameters=EXTENDED | {"car_value": parameter(600.0)})
+    m = measured(passages={"A": (3600.0, 7200.0)}, passages_year=10800.0)
+    c = appraisal.central(cfg, m)
+    s = appraisal.scenarios(cfg, m, c).set_index(["scenario", "years"]).npv
+    core = appraisal.evaluate(cfg.options[0], appraisal.layer(c, "core"), m, cfg)
+    near = appraisal.evaluate(cfg.options[0], appraisal.layer(c, "core") | {"room_nearby": 1.0}, m, cfg)
+    assert s["core_room_nearby", 10] == pytest.approx(near["npv"])
+    # the benefits are the core's; only the parking changes, from the price elsewhere to the walk
+    assert near["pv_benefit"] == pytest.approx(core["pv_benefit"])
+    assert near["parking_year"] == pytest.approx(core["parking_year"] * 20.0 / 600.0)
+    assert s["core_room_nearby", 10] > s["core", 10]
+    assert "core_room_nearby" not in set(appraisal.scenarios(config(), m, appraisal.central(config(), m)).scenario)
+
+
 def test_correlated_inputs_move_together_and_keep_their_distributions():
     cfg = config(parameters=EXTENDED | {"offpeak_s": parameter(5.0, 0.0, 8.0)}, draws=4000,
                  correlations=[{"a": "excess_s", "b": "offpeak_s", "rho": 0.6}])  # fmt: skip

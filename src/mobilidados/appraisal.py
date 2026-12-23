@@ -811,7 +811,9 @@ def scenarios(cfg: Appraisal, m: Measured, c: dict[str, float]) -> pd.DataFrame:
     central value, and at the most favourable end (*favourable*), the core's values central; the central extended layer over each of ``cfg.horizons_tested`` years; and,
     where the case gives ``spare_capacity``, the core with the car parks nearby having room to spare
     (*core_car_parks_with_room*: what a displaced driver pays there is a transfer), since the core otherwise counts
-    that price in full, as if they were full.
+    that price in full, as if they were full; and, where it gives ``room_nearby``, the core with every displaced driver
+    finding a place nearby (*core_room_nearby*: each loses only the time to find it and walk, ``walk_cost``), since the
+    core otherwise has none find one.
     Which end is least favourable is read input by input, first with the others central, then again at the
     combination found until none changes, so the cautious scenario is the worst combination of those ends (a local
     one: each input at the end that is worse given the others), not a probability."""
@@ -855,6 +857,11 @@ def scenarios(cfg: Appraisal, m: Measured, c: dict[str, float]) -> pd.DataFrame:
             # it is a transfer, and only the walk from them is a cost (the same assumption, at its other end)
             room = layer(c, "core") | {"spare_capacity": 1.0, "carpark_walk": c.get("carpark_walk", 0.0)}
             rows.append({"option": o.id, "scenario": "core_car_parks_with_room", "years": cfg.horizon_years, "npv": npv(room)})
+        if "room_nearby" in cfg.parameters:
+            # the core also counts every displaced car as paying for a place elsewhere, as if no place were free nearby;
+            # with room nearby (the same assumption, at its other end) each loses only the time to find one and walk
+            near = layer(c, "core") | {"room_nearby": 1.0, "walk_cost": c.get("walk_cost", 0.0)}
+            rows.append({"option": o.id, "scenario": "core_room_nearby", "years": cfg.horizon_years, "npv": npv(near)})
         for h in cfg.horizons_tested:
             longer = cfg.model_copy(update={"horizon_years": h})
             rows += [
